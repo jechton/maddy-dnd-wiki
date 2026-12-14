@@ -1,5 +1,21 @@
 ---
-const { title } = Astro.props as { title: string };
+import "@/styles/wiki.css";
+
+// path is the URL prefix: "" -> /soil, "/talk" -> /talk/soil
+const tabs = [
+  { key: "article", label: "Article", path: "" },
+  { key: "talk", label: "Talk", path: "/talk" },
+  { key: "edit", label: "Edit", path: "/edit" },
+  { key: "history", label: "History", path: "/history" },
+] as const;
+
+interface Props {
+  title: string;
+  page?: { slug: string; title: string }; // set on wiki pages only
+  tab?: (typeof tabs)[number]["key"];
+}
+
+const { title, page, tab } = Astro.props;
 ---
 
 <!doctype html>
@@ -13,16 +29,36 @@ const { title } = Astro.props as { title: string };
     <title>{title}</title>
   </head>
   <body>
-    <nav>
-      <ul>
-        <li>
-          <a href="/">Home</a>
-        </li>
-        <li>
-          <a href="/new">New Page</a>
-        </li>
-      </ul>
-    </nav>
-    <slot />
+    <aside>
+      <nav>
+        <ul>
+          <li>
+            <a href="/">Home</a>
+          </li>
+          <li>
+            <a href="/new">New Page</a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+    <main>
+      {page && (
+        <nav class="tabs">
+          <ul>
+            {tabs.map((t) => (
+              <li>
+                <a
+                  href={`${t.path}/${page.slug}`}
+                  aria-current={tab === t.key ? "page" : undefined}
+                >
+                  {t.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <slot />
+    </main>
   </body>
 </html>

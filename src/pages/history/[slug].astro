@@ -20,9 +20,8 @@ const results = await db
   .all();
 ---
 
-<Base title={"History: " + page.title}>
+<Base title={"History: " + page.title} page={page} tab="history">
   <h1>History: {page.title}</h1>
-  <a href={"/" + page.slug}>Back to {page.title}</a>
   <ul>
     {results.map((revision, i) => (
       <li>

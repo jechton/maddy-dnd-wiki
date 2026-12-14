@@ -1,0 +1,162 @@
+/*
+ * ── variables ───────────────────────────────────────────────────────────
+*/
+:root {
+  --text: #202122;
+  --link: #0645ad;
+  --link-visited: #0b0080;
+  --border: #a2a9b1;
+  --surface: #fff;
+  --surface-muted: #f8f9fa;
+}
+
+/*
+ * ── reset ───────────────────────────────────────────────────────────────
+*/
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+textarea {
+  max-width: 100%;
+}
+
+/*
+ * ── page frame ──────────────────────────────────────────────────────────
+*/
+body {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  max-width: 64rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+}
+
+aside {
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+main {
+  padding: 0 1.5rem 3rem;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  min-height: 100vh;
+
+  h1,
+  h2 {
+    font-family: Georgia, "Linux Libertine", serif;
+    font-weight: normal;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/*
+ * ── navigation lists ────────────────────────────────────────────────────
+*/
+aside ul,
+.tabs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+aside li {
+  margin: 0.4rem 0;
+}
+
+/*
+ * ── tabs ────────────────────────────────────────────────────────────────
+*/
+.tabs {
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: block;
+    padding: 0.4rem 0.9rem;
+    text-decoration: none;
+
+    &[aria-current="page"] {
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-color: var(--surface);
+      margin-bottom: -1px;
+      background: var(--surface);
+    }
+  }
+}
+
+/*
+ * ── content ─────────────────────────────────────────────────────────────
+*/
+a {
+  color: var(--link);
+
+  &:visited {
+    color: var(--link-visited);
+  }
+}
+
+/*
+ * ── forms ───────────────────────────────────────────────────────────────
+*/
+main > form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+
+  input,
+  textarea {
+    width: 100%;
+  }
+}
+
+li form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+
+  input {
+    width: 12rem;
+  }
+}
+
+input,
+textarea {
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+}
+
+button {
+  justify-self: start;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  cursor: pointer;
+}

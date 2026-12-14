@@ -26,11 +26,10 @@ if (Astro.request.method === "POST") {
 }
 ---
 
-<Base title={"Editing " + page.title}>
+<Base title={"Editing " + page.title} page={page} tab="edit">
   <h1>Editing {page.title}</h1>
-  <a href={"/" + page.slug}>Back to {page.title}</a>
   <form method="POST">
-    <textarea name="body" rows="15" cols="60">{page.body}</textarea>
+    <textarea name="body" rows="20">{page.body}</textarea>
     <input name="author" placeholder="Your name" required />
     <button>Save</button>
   </form>

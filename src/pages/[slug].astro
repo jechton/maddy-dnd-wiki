@@ -9,20 +9,7 @@ const page = await getPage(slug);
 if (!page) return new Response("Page not found", { status: 404 });
 ---
 
-<Base title={page.title}>
+<Base title={page.title} page={page} tab="article">
   <h1>{page.title}</h1>
   <div set:html={renderMarkdown(page.body)} />
-  <nav>
-    <ul>
-      <li>
-        <a href={"/edit/" + page.slug}>Edit</a>
-      </li>
-      <li>
-        <a href={"/history/" + page.slug}>History</a>
-      </li>
-      <li>
-        <a href={"/talk/" + page.slug}>Talk</a>
-      </li>
-    </ul>
-  </nav>
 </Base>

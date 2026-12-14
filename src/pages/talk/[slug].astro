@@ -32,9 +32,8 @@ const comments_on_page = await db
   .all();
 ---
 
-<Base title={"Talk: " + page.title}>
+<Base title={"Talk: " + page.title} page={page} tab="talk">
   <h1>Talk: {page.title}</h1>
-  <a href={"/" + page.slug}>Back to {page.title}</a>
   <ul>
     {comments_on_page.map((comment) => (
       <li>
@@ -46,7 +45,7 @@ const comments_on_page = await db
     ))}
   </ul>
   <form method="POST">
-    <textarea name="body" required></textarea>
+    <textarea name="body" rows="4" required />
     <input name="author" placeholder="Your name" required />
     <button>Post</button>
   </form>

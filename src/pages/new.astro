@@ -46,7 +46,7 @@ if (Astro.request.method === "POST") {
   <h1>New Page</h1>
   <form method="POST">
     <input name="title" type="text" placeholder="Title" required />
-    <textarea name="body" placeholder="Body" required></textarea>
+    <textarea name="body" placeholder="Body" rows="20" required />
     <input name="author" placeholder="Your name" required />
     <button type="submit">Create</button>
   </form>
