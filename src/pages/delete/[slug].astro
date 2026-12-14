@@ -1,0 +1,30 @@
+---
+import { eq, sql } from "drizzle-orm";
+
+import { getDb, getPage } from "@/db";
+import { pages } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+
+const { slug } = Astro.params;
+
+const page = await getPage(slug);
+if (!page) return Astro.rewrite("/404");
+
+const db = getDb();
+
+if (Astro.request.method === "POST") {
+  await db
+    .update(pages)
+    .set({ deleted_at: sql`CURRENT_TIMESTAMP` })
+    .where(eq(pages.slug, page.slug));
+  return Astro.redirect("/");
+}
+---
+
+<Base title={"Delete " + page.title} page={page} tab="delete">
+  <h1>Delete {page.title}?</h1>
+  <p>History will be kept and can be restored later by creating a page with this same title.</p>
+  <form method="POST">
+    <button>Delete</button>
+  </form>
+</Base>
