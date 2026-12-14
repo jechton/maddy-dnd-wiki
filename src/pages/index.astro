@@ -1,16 +1,19 @@
 ---
+import { getDb } from "@/db";
+import { pages } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+
+const db = getDb();
+const results = await db.select().from(pages).all();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="All pages">
+  <h1>All pages</h1>
+  <ul>
+    {results.map((page) => (
+      <li>
+        <a href={"/" + page.slug}>{page.title}</a>
+      </li>
+    ))}
+  </ul>
+</Base>

@@ -1,0 +1,28 @@
+import { sql } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const pages = sqliteTable("pages", {
+  slug: text().primaryKey(),
+  title: text().notNull(),
+  body: text().notNull(),
+});
+
+export const revisions = sqliteTable("revisions", {
+  id: integer().primaryKey(),
+  slug: text().notNull(),
+  body: text().notNull(),
+  saved_at: text()
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+  author: text().notNull().default("unknown"),
+});
+
+export const comments = sqliteTable("comments", {
+  id: integer().primaryKey(),
+  slug: text().notNull(),
+  body: text().notNull(),
+  saved_at: text()
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+  author: text().notNull().default("unknown"),
+});

@@ -1,0 +1,8 @@
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.{astro,ts,mjs,json,md}"
+      run: pnpm oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: knip
+      run: pnpm knip

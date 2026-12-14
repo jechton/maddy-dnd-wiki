@@ -1,0 +1,40 @@
+---
+import { desc, eq } from "drizzle-orm";
+
+import { getDb, getPage } from "@/db";
+import { revisions } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+
+const { slug } = Astro.params;
+const page = await getPage(slug);
+
+if (!page) return new Response("Page not found", { status: 404 });
+
+const db = getDb();
+
+const results = await db
+  .select()
+  .from(revisions)
+  .where(eq(revisions.slug, page.slug))
+  .orderBy(desc(revisions.id))
+  .all();
+---
+
+<Base title={"History: " + page.title}>
+  <h1>History: {page.title}</h1>
+  <a href={"/" + page.slug}>Back to {page.title}</a>
+  <ul>
+    {results.map((revision, i) => (
+      <li>
+        {revision.saved_at} by {revision.author}: {revision.body}
+        {i > 0 && (
+          <form method="POST" action={"/edit/" + page.slug}>
+            <input type="hidden" name="body" value={revision.body} />
+            <input name="author" placeholder="Your name" required />
+            <button>Restore</button>
+          </form>
+        )}
+      </li>
+    ))}
+  </ul>
+</Base>

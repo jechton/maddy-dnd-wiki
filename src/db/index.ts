@@ -1,0 +1,13 @@
+import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+
+import { pages } from "./schema";
+
+export function getDb() {
+  return drizzle(env.DB);
+}
+
+export async function getPage(slug: string | undefined) {
+  return slug ? getDb().select().from(pages).where(eq(pages.slug, slug)).get() : null;
+}

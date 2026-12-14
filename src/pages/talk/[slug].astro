@@ -1,0 +1,53 @@
+---
+import { asc, eq } from "drizzle-orm";
+
+import { getDb, getPage } from "@/db";
+import { comments } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+import { text } from "@/lib/form";
+
+const { slug } = Astro.params;
+
+const page = await getPage(slug);
+if (!page) return new Response("Page not found", { status: 404 });
+
+const db = getDb();
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const body = text(form, "body");
+  const author = text(form, "author");
+  if (!body || !author) return new Response("Name and text are required", { status: 400 });
+
+  await db.insert(comments).values({ slug: page.slug, body, author });
+
+  return Astro.redirect(`/talk/${page.slug}`);
+}
+
+const comments_on_page = await db
+  .select()
+  .from(comments)
+  .where(eq(comments.slug, page.slug))
+  .orderBy(asc(comments.id))
+  .all();
+---
+
+<Base title={"Talk: " + page.title}>
+  <h1>Talk: {page.title}</h1>
+  <a href={"/" + page.slug}>Back to {page.title}</a>
+  <ul>
+    {comments_on_page.map((comment) => (
+      <li>
+        <p>{comment.body}</p>
+        <p>
+          - {comment.author} ({comment.saved_at})
+        </p>
+      </li>
+    ))}
+  </ul>
+  <form method="POST">
+    <textarea name="body" required></textarea>
+    <input name="author" placeholder="Your name" required />
+    <button>Post</button>
+  </form>
+</Base>

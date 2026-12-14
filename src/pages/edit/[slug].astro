@@ -1,0 +1,37 @@
+---
+import { eq } from "drizzle-orm";
+
+import { getDb, getPage } from "@/db";
+import { pages, revisions } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+import { text } from "@/lib/form";
+
+const { slug } = Astro.params;
+
+const page = await getPage(slug);
+
+if (!page) return new Response("Page not found", { status: 404 });
+
+if (Astro.request.method === "POST") {
+  const db = getDb();
+  const form = await Astro.request.formData();
+  const body = text(form, "body");
+  const author = text(form, "author");
+  if (!body || !author) return new Response("Name and text are required", { status: 400 });
+
+  await db.insert(revisions).values({ slug: page.slug, body, author });
+  await db.update(pages).set({ body }).where(eq(pages.slug, page.slug));
+
+  return Astro.redirect(`/${page.slug}`);
+}
+---
+
+<Base title={"Editing " + page.title}>
+  <h1>Editing {page.title}</h1>
+  <a href={"/" + page.slug}>Back to {page.title}</a>
+  <form method="POST">
+    <textarea name="body" rows="15" cols="60">{page.body}</textarea>
+    <input name="author" placeholder="Your name" required />
+    <button>Save</button>
+  </form>
+</Base>

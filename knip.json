@@ -1,0 +1,4 @@
+{
+  "entry": ["cloudflare.config.ts"],
+  "ignoreDependencies": ["@types/*"]
+}

@@ -1,0 +1,20 @@
+[env]
+DB_ID = "f58c9fb4-1262-4c87-9c94-cc212fdcfe33"
+
+[tasks.dev]
+run = "pnpm dev"
+
+[tasks."db:migrate"]
+run = ["pnpm drizzle-kit generate", "pnpm cf d1 migrations apply $DB_ID --local --dir drizzle"]
+
+[tasks."db:query"]
+usage = 'arg "<sql>"'
+run = 'pnpm cf d1 raw $DB_ID --local --sql "${usage_sql?}"'
+
+[tasks.check]
+description = "Run the pre-commit hooks on every file"
+run = "pnpm lefthook run pre-commit --all-files"
+
+[tools]
+node = "lts"
+pnpm = "latest"
