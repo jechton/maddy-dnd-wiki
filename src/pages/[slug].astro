@@ -1,12 +1,17 @@
 ---
-import { getPage, getSlugs } from "@/db";
+import { getPage, getRedirect, getSlugs } from "@/db";
 import Base from "@/layouts/Base.astro";
 import { renderMarkdown } from "@/lib/markdown";
 
 const { slug } = Astro.params;
 const page = await getPage(slug);
 
-if (!page) return Astro.rewrite("/404");
+if (!page) {
+  // A renamed page leaves a redirect from its old address.
+  const moved = await getRedirect(slug);
+  if (moved) return Astro.redirect(`/${moved.to_slug}`, 302);
+  return Astro.rewrite("/404");
+}
 ---
 
 <Base title={page.title} page={page} tab="article">

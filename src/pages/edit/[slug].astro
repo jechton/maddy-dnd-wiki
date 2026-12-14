@@ -2,9 +2,11 @@
 import { eq } from "drizzle-orm";
 
 import { getDb, getPage } from "@/db";
-import { pages, revisions } from "@/db/schema";
+import { comments, pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { reserved } from "@/lib/reserved";
+import { slugify } from "@/lib/slug";
 
 const { slug } = Astro.params;
 
@@ -15,21 +17,51 @@ if (!page) return Astro.rewrite("/404");
 const db = getDb();
 
 // What the form shows. On a failed POST these hold what the visitor typed.
+let title = page.title;
 let body = page.body;
 let author = "";
 let error = "";
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
+  title = text(form, "title");
   body = text(form, "body");
   author = text(form, "author");
 
-  if (!body || !author) error = "Text and name are both required.";
+  // A new slug means the page moves; the old address becomes a redirect.
+  const newSlug = slugify(title);
+  const moved = newSlug !== page.slug;
+
+  if (!title || !body || !author) {
+    error = "Title, text and name are all required.";
+  } else if (!newSlug || (moved && reserved.has(newSlug))) {
+    error = "That title can't be used. Pick a different one.";
+  } else if (moved && (await db.select().from(pages).where(eq(pages.slug, newSlug)).get())) {
+    // Checks every row, including deleted pages, which still own their slug.
+    error = "A page with that title already exists, or used to.";
+  }
 
   if (!error) {
-    await db.insert(revisions).values({ slug: page.slug, body, author });
-    await db.update(pages).set({ body }).where(eq(pages.slug, page.slug));
-    return Astro.redirect(`/${page.slug}`);
+    if (moved) {
+      // One batch = all or nothing, so a page can't end up half moved.
+      await db.batch([
+        db.update(pages).set({ slug: newSlug, title, body }).where(eq(pages.slug, page.slug)),
+        db.update(revisions).set({ slug: newSlug }).where(eq(revisions.slug, page.slug)),
+        db.update(comments).set({ slug: newSlug }).where(eq(comments.slug, page.slug)),
+        // Older redirects that pointed at the old name follow the page.
+        db.update(redirects).set({ to_slug: newSlug }).where(eq(redirects.to_slug, page.slug)),
+        // The new name can't also be a redirect.
+        db.delete(redirects).where(eq(redirects.from_slug, newSlug)),
+        db.insert(redirects).values({ from_slug: page.slug, to_slug: newSlug }),
+        db.insert(revisions).values({ slug: newSlug, body, author }),
+      ]);
+    } else {
+      await db.batch([
+        db.insert(revisions).values({ slug: page.slug, body, author }),
+        db.update(pages).set({ title, body }).where(eq(pages.slug, page.slug)),
+      ]);
+    }
+    return Astro.redirect(`/${newSlug}`);
   }
   Astro.response.status = 400; // show the form again, with the error
 }
@@ -43,6 +75,7 @@ if (Astro.request.method === "POST") {
     </p>
   )}
   <form method="POST">
+    <input name="title" type="text" placeholder="Title" value={title} required />
     <textarea class="page-body" name="body">{body}</textarea>
     <input name="author" placeholder="Your name" value={author} required />
     <button>Save</button>

@@ -29,6 +29,7 @@ const results = await db
         <LocalTime value={revision.saved_at} /> by {revision.author}: {revision.body}
         {i > 0 && (
           <form method="POST" action={"/edit/" + page.slug}>
+            <input type="hidden" name="title" value={page.title} />
             <input type="hidden" name="body" value={revision.body} />
             <input name="author" placeholder="Your name" required />
             <button>Restore</button>
