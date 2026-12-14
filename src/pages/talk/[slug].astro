@@ -1,6 +1,7 @@
 ---
 import { asc, eq } from "drizzle-orm";
 
+import LocalTime from "@/components/LocalTime.astro";
 import { getDb, getPage, getSlugs } from "@/db";
 import { comments } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
@@ -42,7 +43,7 @@ const comments_on_page = await db
       <li>
         <div set:html={renderMarkdown(comment.body, slugs)} />
         <p>
-          - {comment.author} ({comment.saved_at})
+          - {comment.author} (<LocalTime value={comment.saved_at} />)
         </p>
       </li>
     ))}

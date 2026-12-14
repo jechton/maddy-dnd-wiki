@@ -1,0 +1,24 @@
+---
+interface Props {
+  value: string; // from the database, like "1970-01-01 12:00:00" (UTC)
+}
+
+const { value } = Astro.props;
+
+// "1970-01-01 12:00:00" -> "1970-01-01T12:00:00Z". The Z marks it as UTC,
+// so JavaScript won't shift it again by the reader's own offset.
+const iso = value.replace(" ", "T") + "Z";
+---
+
+<time datetime={iso} title={value + " UTC"} data-local>
+  {value.slice(0, 16)} UTC
+</time>
+
+<script>
+  // Rewrite each UTC time into the reader's own timezone and language
+  for (const el of document.querySelectorAll<HTMLTimeElement>("time[data-local]")) {
+    const date = new Date(el.dateTime);
+    if (Number.isNaN(date.getTime())) continue; // leave the UTC text if it can't be read
+    el.textContent = date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+</script>
