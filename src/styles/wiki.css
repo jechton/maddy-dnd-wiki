@@ -2,12 +2,23 @@
  * ── variables ───────────────────────────────────────────────────────────
 */
 :root {
-  --text: #202122;
-  --link: #0645ad;
-  --link-visited: #0b0080;
-  --border: #a2a9b1;
-  --surface: #fff;
-  --surface-muted: #f8f9fa;
+  color-scheme: light dark;
+
+  --page: light-dark(#f6f6f6, #0d1014);
+  --surface: light-dark(#fff, #16191d);
+  --surface-muted: light-dark(#f8f9fa, #22262b);
+  --text: light-dark(#202122, #eaecf0);
+  --border: light-dark(#a2a9b1, #54595d);
+  --link: light-dark(#0645ad, #8ab4f8);
+  --link-visited: light-dark(#0b0080, #c3a6ff);
+
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 
 /*
@@ -52,11 +63,16 @@ body {
   margin: 0 auto;
   font-family: system-ui, sans-serif;
   color: var(--text);
+  background: var(--page);
 }
 
 aside {
   padding: 1rem;
   font-size: 0.9rem;
+
+  button {
+    margin-top: 1rem;
+  }
 }
 
 main {
@@ -151,6 +167,8 @@ input,
 textarea {
   padding: 0.4rem;
   border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 button {

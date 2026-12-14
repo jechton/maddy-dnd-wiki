@@ -27,6 +27,23 @@ const { title, page, tab } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+
+    <script is:inline>
+      // Runs before first paint, so no white flash
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-theme-toggle]")) return;
+        const root = document.documentElement;
+        // no saved choice, start from OS setting
+        const dark = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "light" : "dark";
+        localStorage.setItem("theme", root.dataset.theme);
+      });
+    </script>
   </head>
   <body>
     <aside>
@@ -40,6 +57,9 @@ const { title, page, tab } = Astro.props;
           </li>
         </ul>
       </nav>
+      <button type="button" data-theme-toggle>
+        Theme
+      </button>
     </aside>
     <main>
       {page && (
