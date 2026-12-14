@@ -26,6 +26,7 @@ export const comments = sqliteTable("comments", {
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
   author: text().notNull().default("unknown"),
+  parent_id: integer(), // null = top-level comment, otherwise the id of the comment it replies to
 });
 
 export const redirects = sqliteTable("redirects", {
