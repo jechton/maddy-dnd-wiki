@@ -11,3 +11,8 @@ export function getDb() {
 export async function getPage(slug: string | undefined) {
   return slug ? getDb().select().from(pages).where(eq(pages.slug, slug)).get() : null;
 }
+
+export async function getSlugs() {
+  const rows = await getDb().select({ slug: pages.slug }).from(pages).all();
+  return new Set(rows.map((row) => row.slug));
+}

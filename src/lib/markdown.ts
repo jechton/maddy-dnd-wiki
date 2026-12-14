@@ -1,6 +1,40 @@
 import MarkdownIt from "markdown-it";
 
+import { slugify } from "@/lib/slug";
+
+type Env = { slugs: Set<string> };
+
 // html: false escapes raw HTML, so user text can't inject scripts
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true });
 
-export const renderMarkdown = (src: string) => md.render(src);
+md.inline.ruler.before("link", "wikilink", (state, silent) => {
+  // Does the text start with "[["? If not, this rule isn't for it
+  if (!state.src.startsWith("[[", state.pos)) return false;
+
+  // Find the "]]" that closes it. No closing means it's not a wiki link
+  const end = state.src.indexOf("]]", state.pos);
+  if (end === -1) return false;
+
+  const inner = state.src.slice(state.pos + 2, end);
+  const [target, label = target] = inner.split("|"); // "Soil|the dirt" -> target "Soil", label "the dirt"
+  const slug = slugify(target);
+  if (!slug) return false;
+
+  if (!silent) {
+    const { slugs } = state.env as Env;
+    const exists = slugs.has(slug);
+    const open = state.push("link_open", "a", 1);
+    open.attrs = [
+      ["href", exists ? "/" + slug : "/new?title=" + encodeURIComponent(target.trim())],
+      ["class", exists ? "" : "new"],
+    ];
+    state.push("text", "", 0).content = label.trim() || target.trim();
+    state.push("link_close", "a", -1);
+  }
+
+  state.pos = end + 2; // move past the "]]"
+  return true;
+});
+
+export const renderMarkdown = (src: string, slugs: Set<string>) =>
+  md.render(src, { slugs } satisfies Env);

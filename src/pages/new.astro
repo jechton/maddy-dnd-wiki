@@ -3,6 +3,9 @@ import { getDb, getPage } from "@/db";
 import { pages, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { slugify } from "@/lib/slug";
+
+const suggestedTitle = Astro.url.searchParams.get("title") ?? "";
 
 const db = getDb();
 
@@ -24,10 +27,7 @@ if (Astro.request.method === "POST") {
   if (!title || !body || !author) {
     return new Response("Title, text and name are required", { status: 400 });
   }
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  const slug = slugify(title);
 
   const existing = await getPage(slug);
 
@@ -45,7 +45,7 @@ if (Astro.request.method === "POST") {
 <Base title="New page">
   <h1>New Page</h1>
   <form method="POST">
-    <input name="title" type="text" placeholder="Title" required />
+    <input name="title" type="text" placeholder="Title" value={suggestedTitle} required />
     <textarea name="body" placeholder="Body" rows="20" required />
     <input name="author" placeholder="Your name" required />
     <button type="submit">Create</button>

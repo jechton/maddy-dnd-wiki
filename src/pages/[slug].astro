@@ -1,5 +1,5 @@
 ---
-import { getPage } from "@/db";
+import { getPage, getSlugs } from "@/db";
 import Base from "@/layouts/Base.astro";
 import { renderMarkdown } from "@/lib/markdown";
 
@@ -11,5 +11,5 @@ if (!page) return new Response("Page not found", { status: 404 });
 
 <Base title={page.title} page={page} tab="article">
   <h1>{page.title}</h1>
-  <div set:html={renderMarkdown(page.body)} />
+  <div set:html={renderMarkdown(page.body, await getSlugs())} />
 </Base>

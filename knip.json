@@ -1,4 +1,4 @@
 {
   "entry": ["cloudflare.config.ts"],
-  "ignoreDependencies": ["@types/*"]
+  "ignoreDependencies": ["@types/*", "@astrojs/check"]
 }

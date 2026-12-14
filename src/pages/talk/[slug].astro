@@ -1,15 +1,18 @@
 ---
 import { asc, eq } from "drizzle-orm";
 
-import { getDb, getPage } from "@/db";
+import { getDb, getPage, getSlugs } from "@/db";
 import { comments } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { renderMarkdown } from "@/lib/markdown";
 
 const { slug } = Astro.params;
 
 const page = await getPage(slug);
 if (!page) return new Response("Page not found", { status: 404 });
+
+const slugs = await getSlugs();
 
 const db = getDb();
 
@@ -37,7 +40,7 @@ const comments_on_page = await db
   <ul>
     {comments_on_page.map((comment) => (
       <li>
-        <p>{comment.body}</p>
+        <div set:html={renderMarkdown(comment.body, slugs)} />
         <p>
           - {comment.author} ({comment.saved_at})
         </p>

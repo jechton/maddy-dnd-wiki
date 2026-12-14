@@ -11,6 +11,7 @@
   --border: light-dark(#a2a9b1, #54595d);
   --link: light-dark(#0645ad, #8ab4f8);
   --link-visited: light-dark(#0b0080, #c3a6ff);
+  --link-missing: light-dark(#ba0000, #ff6b6b);
 
   &[data-theme="light"] {
     color-scheme: light;
@@ -175,6 +176,10 @@ a {
 
   &:visited {
     color: var(--link-visited);
+  }
+
+  &.new {
+    color: var(--link-missing);
   }
 }
 
