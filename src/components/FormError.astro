@@ -1,0 +1,11 @@
+---
+interface Props {
+  message: string;
+}
+
+const { message: value } = Astro.props;
+---
+
+<p class="error" role="alert">
+  {value}
+</p>

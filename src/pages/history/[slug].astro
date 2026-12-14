@@ -1,9 +1,6 @@
 ---
-import { desc, eq } from "drizzle-orm";
-
 import LocalTime from "@/components/LocalTime.astro";
-import { getDb, getPage } from "@/db";
-import { revisions } from "@/db/schema";
+import { getPage, getRevisions } from "@/db";
 import Base from "@/layouts/Base.astro";
 
 const { slug } = Astro.params;
@@ -11,14 +8,7 @@ const page = await getPage(slug);
 
 if (!page) return Astro.rewrite("/404");
 
-const db = getDb();
-
-const results = await db
-  .select()
-  .from(revisions)
-  .where(eq(revisions.slug, page.slug))
-  .orderBy(desc(revisions.id))
-  .all();
+const results = await getRevisions(page.slug);
 ---
 
 <Base title={"History: " + page.title} page={page} tab="history">

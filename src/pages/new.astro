@@ -1,9 +1,12 @@
 ---
-import { getDb, getPage } from "@/db";
-import { pages, revisions } from "@/db/schema";
+import { eq } from "drizzle-orm";
+
+import FormError from "@/components/FormError.astro";
+import { getAnyPage, getDb } from "@/db";
+import { pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
-import { slugify, reserved } from "@/lib/slug";
+import { isUsableSlug, slugify } from "@/lib/slug";
 
 const db = getDb();
 
@@ -20,13 +23,21 @@ if (Astro.request.method === "POST") {
   author = text(form, "author");
   const slug = slugify(title);
 
+  const existing = await getAnyPage(slug);
+
   if (!title || !body || !author) error = "Title, text and name are all required.";
-  else if (!slug || reserved.has(slug)) error = "That title can't be used. Pick a different one.";
-  else if (await getPage(slug)) error = "A page with that title already exists.";
+  else if (!isUsableSlug(slug)) error = "That title can't be used. Pick a different one.";
+  else if (existing && existing.deleted_at === null)
+    error = "A page with that title already exists.";
 
   if (!error) {
-    await db.insert(revisions).values({ slug, body, author });
-    await db.insert(pages).values({ title, slug, body });
+    await db.batch([
+      db.delete(redirects).where(eq(redirects.from_slug, slug)),
+      existing
+        ? db.update(pages).set({ title, body, deleted_at: null }).where(eq(pages.slug, slug))
+        : db.insert(pages).values({ title, slug, body }),
+      db.insert(revisions).values({ slug, body, author }),
+    ]);
     return Astro.redirect(`/${slug}`);
   }
   Astro.response.status = 400; // show the form again, with the error
@@ -35,11 +46,7 @@ if (Astro.request.method === "POST") {
 
 <Base title="New page">
   <h1>New Page</h1>
-  {error && (
-    <p class="error" role="alert">
-      {error}
-    </p>
-  )}
+  {error && <FormError message={error} />}
   <form method="POST">
     <input name="title" type="text" placeholder="Title" value={title} required />
     <textarea class="page-body" name="body" placeholder="Body" required>{body}</textarea>

@@ -1,8 +1,8 @@
 import { env } from "cloudflare:workers";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
-import { pages, redirects } from "./schema";
+import { comments, pages, redirects, revisions } from "./schema";
 
 export function getDb() {
   return drizzle(env.DB);
@@ -22,6 +22,10 @@ export async function getPage(slug: string | undefined) {
     : null;
 }
 
+export async function getAnyPage(slug: string | undefined) {
+  return slug ? getDb().select().from(pages).where(eq(pages.slug, slug)).get() : null;
+}
+
 export function listPages() {
   return getDb().select().from(pages).where(live).all();
 }
@@ -34,4 +38,22 @@ export async function getRedirect(slug: string | undefined) {
 export async function getSlugs() {
   const rows = await getDb().select({ slug: pages.slug }).from(pages).where(live).all();
   return new Set(rows.map((row) => row.slug));
+}
+
+export function getRevisions(slug: string) {
+  return getDb()
+    .select()
+    .from(revisions)
+    .where(eq(revisions.slug, slug))
+    .orderBy(desc(revisions.id))
+    .all();
+}
+
+export function getComments(slug: string) {
+  return getDb()
+    .select()
+    .from(comments)
+    .where(eq(comments.slug, slug))
+    .orderBy(asc(comments.id))
+    .all();
 }

@@ -1,8 +1,7 @@
 ---
-import { asc, eq } from "drizzle-orm";
-
+import FormError from "@/components/FormError.astro";
 import LocalTime from "@/components/LocalTime.astro";
-import { getDb, getPage, getSlugs } from "@/db";
+import { getComments, getDb, getPage, getSlugs } from "@/db";
 import { comments } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
@@ -36,18 +35,13 @@ if (Astro.request.method === "POST") {
   Astro.response.status = 400; // show the page again, with the error
 }
 
-const comments_on_page = await db
-  .select()
-  .from(comments)
-  .where(eq(comments.slug, page.slug))
-  .orderBy(asc(comments.id))
-  .all();
+const results = await getComments(page.slug);
 ---
 
 <Base title={"Talk: " + page.title} page={page} tab="talk">
   <h1>Talk: {page.title}</h1>
   <ul>
-    {comments_on_page.map((comment) => (
+    {results.map((comment) => (
       <li>
         <div set:html={renderMarkdown(comment.body, slugs)} />
         <p>
@@ -56,11 +50,7 @@ const comments_on_page = await db
       </li>
     ))}
   </ul>
-  {error && (
-    <p class="error" role="alert">
-      {error}
-    </p>
-  )}
+  {error && <FormError message={error} />}
   <form method="POST">
     <textarea name="body" rows="4" required>{body}</textarea>
     <input name="author" placeholder="Your name" value={author} required />

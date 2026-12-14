@@ -1,11 +1,12 @@
 ---
 import { eq } from "drizzle-orm";
 
-import { getDb, getPage } from "@/db";
+import FormError from "@/components/FormError.astro";
+import { getAnyPage, getDb, getPage } from "@/db";
 import { comments, pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
-import { slugify, reserved } from "@/lib/slug";
+import { isUsableSlug, slugify } from "@/lib/slug";
 
 const { slug } = Astro.params;
 
@@ -30,14 +31,16 @@ if (Astro.request.method === "POST") {
   // A new slug means the page moves; the old address becomes a redirect.
   const newSlug = slugify(title);
   const moved = newSlug !== page.slug;
+  const taken = moved ? await getAnyPage(newSlug) : null;
 
   if (!title || !body || !author) {
     error = "Title, text and name are all required.";
-  } else if (!newSlug || (moved && reserved.has(newSlug))) {
+  } else if (!isUsableSlug(newSlug)) {
     error = "That title can't be used. Pick a different one.";
-  } else if (moved && (await db.select().from(pages).where(eq(pages.slug, newSlug)).get())) {
-    // Checks every row, including deleted pages, which still own their slug.
-    error = "A page with that title already exists, or used to.";
+  } else if (taken) {
+    error = taken.deleted_at
+      ? "That title belongs to a deleted page. Create a page with that title to restore it."
+      : "A page with that title already exists.";
   }
 
   if (!error) {
@@ -68,11 +71,7 @@ if (Astro.request.method === "POST") {
 
 <Base title={"Editing " + page.title} page={page} tab="edit">
   <h1>Editing {page.title}</h1>
-  {error && (
-    <p class="error" role="alert">
-      {error}
-    </p>
-  )}
+  {error && <FormError message={error} />}
   <form method="POST">
     <input name="title" type="text" placeholder="Title" value={title} required />
     <textarea class="page-body" name="body">{body}</textarea>

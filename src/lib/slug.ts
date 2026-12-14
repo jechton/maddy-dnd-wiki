@@ -11,7 +11,7 @@ const files = Object.keys(
   import.meta.glob(["/src/pages/*.{astro,md}", "/src/pages/*/**/*.{astro,md}"]),
 );
 
-export const reserved = new Set(
+const reserved = new Set(
   files.map((file) =>
     file
       .slice("/src/pages/".length)
@@ -19,3 +19,7 @@ export const reserved = new Set(
       .replace(/\.(astro|md)$/, ""),
   ),
 );
+
+export function isUsableSlug(slug: string) {
+  return slug !== "" && !reserved.has(slug);
+}
