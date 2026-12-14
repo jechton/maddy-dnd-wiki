@@ -11,21 +11,29 @@ import { renderMarkdown } from "@/lib/markdown";
 const { slug } = Astro.params;
 
 const page = await getPage(slug);
-if (!page) return new Response("Page not found", { status: 404 });
+if (!page) return Astro.rewrite("/404");
 
 const slugs = await getSlugs();
 
 const db = getDb();
 
+// What the form shows. On a failed POST these hold what the visitor typed.
+let body = "";
+let author = "";
+let error = "";
+
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
-  const body = text(form, "body");
-  const author = text(form, "author");
-  if (!body || !author) return new Response("Name and text are required", { status: 400 });
+  body = text(form, "body");
+  author = text(form, "author");
 
-  await db.insert(comments).values({ slug: page.slug, body, author });
+  if (!body || !author) error = "Comment and name are both required.";
 
-  return Astro.redirect(`/talk/${page.slug}`);
+  if (!error) {
+    await db.insert(comments).values({ slug: page.slug, body, author });
+    return Astro.redirect(`/talk/${page.slug}`);
+  }
+  Astro.response.status = 400; // show the page again, with the error
 }
 
 const comments_on_page = await db
@@ -48,9 +56,14 @@ const comments_on_page = await db
       </li>
     ))}
   </ul>
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
   <form method="POST">
-    <textarea name="body" rows="4" required />
-    <input name="author" placeholder="Your name" required />
+    <textarea name="body" rows="4" required>{body}</textarea>
+    <input name="author" placeholder="Your name" value={author} required />
     <button>Post</button>
   </form>
 </Base>

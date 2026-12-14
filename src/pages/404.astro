@@ -1,0 +1,24 @@
+---
+import Base from "@/layouts/Base.astro";
+
+// Matches /nope, /edit/nope, /talk/nope and /history/nope. Skips paths with a dot
+// (/robots.txt) and deeper paths, where "create this page" would make no sense.
+const match = Astro.originPathname.match(/^\/(?:(?:edit|talk|history)\/)?([^/.]+)\/?$/);
+const name = match ? decodeURIComponent(match[1]).replace(/-/g, " ") : "";
+
+Astro.response.status = 404;
+---
+
+<Base title="Page not found">
+  <h1>Page not found</h1>
+  {name ? (
+    <p>
+      There's no page called "{name}".{" "}
+      <a href={"/new?title=" + encodeURIComponent(name)}>Create it</a>.
+    </p>
+  ) : (
+    <p>
+      There's nothing at this address. <a href="/">Back to all pages</a>.
+    </p>
+  )}
+</Base>

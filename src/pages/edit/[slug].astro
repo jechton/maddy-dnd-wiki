@@ -10,27 +10,41 @@ const { slug } = Astro.params;
 
 const page = await getPage(slug);
 
-if (!page) return new Response("Page not found", { status: 404 });
+if (!page) return Astro.rewrite("/404");
+
+const db = getDb();
+
+// What the form shows. On a failed POST these hold what the visitor typed.
+let body = page.body;
+let author = "";
+let error = "";
 
 if (Astro.request.method === "POST") {
-  const db = getDb();
   const form = await Astro.request.formData();
-  const body = text(form, "body");
-  const author = text(form, "author");
-  if (!body || !author) return new Response("Name and text are required", { status: 400 });
+  body = text(form, "body");
+  author = text(form, "author");
 
-  await db.insert(revisions).values({ slug: page.slug, body, author });
-  await db.update(pages).set({ body }).where(eq(pages.slug, page.slug));
+  if (!body || !author) error = "Text and name are both required.";
 
-  return Astro.redirect(`/${page.slug}`);
+  if (!error) {
+    await db.insert(revisions).values({ slug: page.slug, body, author });
+    await db.update(pages).set({ body }).where(eq(pages.slug, page.slug));
+    return Astro.redirect(`/${page.slug}`);
+  }
+  Astro.response.status = 400; // show the form again, with the error
 }
 ---
 
 <Base title={"Editing " + page.title} page={page} tab="edit">
   <h1>Editing {page.title}</h1>
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
   <form method="POST">
-    <textarea name="body" rows="20">{page.body}</textarea>
-    <input name="author" placeholder="Your name" required />
+    <textarea class="page-body" name="body">{body}</textarea>
+    <input name="author" placeholder="Your name" value={author} required />
     <button>Save</button>
   </form>
 </Base>

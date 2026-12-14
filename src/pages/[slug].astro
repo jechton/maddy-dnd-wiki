@@ -6,7 +6,7 @@ import { renderMarkdown } from "@/lib/markdown";
 const { slug } = Astro.params;
 const page = await getPage(slug);
 
-if (!page) return new Response("Page not found", { status: 404 });
+if (!page) return Astro.rewrite("/404");
 ---
 
 <Base title={page.title} page={page} tab="article">

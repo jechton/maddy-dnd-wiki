@@ -15,6 +15,20 @@
       "when": 1797226381687,
       "tag": "0001_amusing_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797240382614,
+      "tag": "0002_curious_demogoblin",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797240671254,
+      "tag": "0003_lame_black_crow",
+      "breakpoints": true
     }
   ]
 }

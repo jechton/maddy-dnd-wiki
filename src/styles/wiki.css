@@ -12,6 +12,7 @@
   --link: light-dark(#0645ad, #8ab4f8);
   --link-visited: light-dark(#0b0080, #c3a6ff);
   --link-missing: light-dark(#ba0000, #ff6b6b);
+  --error: light-dark(#b32424, #ff8a8a);
 
   &[data-theme="light"] {
     color-scheme: light;
@@ -52,6 +53,7 @@ button {
 
 textarea {
   max-width: 100%;
+  resize: vertical; /* height only, so it can't be dragged wider than the form */
 }
 
 /*
@@ -224,4 +226,16 @@ button {
   background: var(--surface-muted);
   cursor: pointer;
   min-height: 2.75rem;
+}
+
+/* page body box: about half the screen tall, so the whole form fits */
+textarea.page-body {
+  height: 45dvh;
+  min-height: 10rem;
+}
+
+.error {
+  color: var(--error);
+  border: 1px solid var(--error);
+  padding: 0.5rem 0.75rem;
 }

@@ -3,51 +3,48 @@ import { getDb, getPage } from "@/db";
 import { pages, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { reserved } from "@/lib/reserved";
 import { slugify } from "@/lib/slug";
-
-const suggestedTitle = Astro.url.searchParams.get("title") ?? "";
 
 const db = getDb();
 
-// Top-level page files and folders can't be wiki slugs:
-// "./about.astro" -> "about", "./edit/[slug].astro" -> "edit"
-const reserved = Object.keys(import.meta.glob(["./*.{astro,md}", "./*/**/*.{astro,md}"])).map(
-  (file) => {
-    const [first] = file.slice(2).split("/");
-    return first.includes(".") ? first.slice(0, first.lastIndexOf(".")) : first;
-  },
-);
-reserved.push("new"); // the glob skips the file it's written in
+// What the form shows. On a failed POST these hold what the visitor typed.
+let title = Astro.url.searchParams.get("title") ?? "";
+let body = "";
+let author = "";
+let error = "";
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
-  const title = text(form, "title");
-  const body = text(form, "body");
-  const author = text(form, "author");
-  if (!title || !body || !author) {
-    return new Response("Title, text and name are required", { status: 400 });
-  }
+  title = text(form, "title");
+  body = text(form, "body");
+  author = text(form, "author");
   const slug = slugify(title);
 
-  const existing = await getPage(slug);
+  if (!title || !body || !author) error = "Title, text and name are all required.";
+  else if (!slug || reserved.has(slug)) error = "That title can't be used. Pick a different one.";
+  else if (await getPage(slug)) error = "A page with that title already exists.";
 
-  if (!slug || existing || reserved.includes(slug)) {
-    return new Response("Pick a different title", { status: 400 });
+  if (!error) {
+    await db.insert(revisions).values({ slug, body, author });
+    await db.insert(pages).values({ title, slug, body });
+    return Astro.redirect(`/${slug}`);
   }
-
-  await db.insert(revisions).values({ slug, body, author });
-  await db.insert(pages).values({ title, slug, body });
-
-  return Astro.redirect(`/${slug}`);
+  Astro.response.status = 400; // show the form again, with the error
 }
 ---
 
 <Base title="New page">
   <h1>New Page</h1>
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
   <form method="POST">
-    <input name="title" type="text" placeholder="Title" value={suggestedTitle} required />
-    <textarea name="body" placeholder="Body" rows="20" required />
-    <input name="author" placeholder="Your name" required />
-    <button type="submit">Create</button>
+    <input name="title" type="text" placeholder="Title" value={title} required />
+    <textarea class="page-body" name="body" placeholder="Body" required>{body}</textarea>
+    <input name="author" placeholder="Your name" value={author} required />
+    <button>Create</button>
   </form>
 </Base>

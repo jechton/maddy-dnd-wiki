@@ -5,6 +5,7 @@ export const pages = sqliteTable("pages", {
   slug: text().primaryKey(),
   title: text().notNull(),
   body: text().notNull(),
+  deleted_at: text(), // null = live, set to delete time when removed
 });
 
 export const revisions = sqliteTable("revisions", {
@@ -25,4 +26,9 @@ export const comments = sqliteTable("comments", {
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
   author: text().notNull().default("unknown"),
+});
+
+export const redirects = sqliteTable("redirects", {
+  from_slug: text().primaryKey(), // old address
+  to_slug: text().notNull(), // new address
 });
