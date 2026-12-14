@@ -3,8 +3,7 @@ import { getDb, getPage } from "@/db";
 import { pages, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
-import { reserved } from "@/lib/reserved";
-import { slugify } from "@/lib/slug";
+import { slugify, reserved } from "@/lib/slug";
 
 const db = getDb();
 
