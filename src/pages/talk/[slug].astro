@@ -1,7 +1,7 @@
 ---
 import FormError from "@/components/FormError.astro";
 import LocalTime from "@/components/LocalTime.astro";
-import { getComments, getDb, getPage, getSlugs } from "@/db";
+import { getComment, getComments, getDb, getPage, getSlugs } from "@/db";
 import { comments } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
@@ -20,40 +20,77 @@ const db = getDb();
 let body = "";
 let author = "";
 let error = "";
+let parentId: number | null = null; // the comment being replied to, if any
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   body = text(form, "body");
   author = text(form, "author");
+  const rawParent = text(form, "parent_id");
+  parentId = rawParent === "" ? null : Number(rawParent);
+  const parent = parentId === null ? null : await getComment(parentId);
 
   if (!body || !author) error = "Comment and name are both required.";
+  else if (parentId !== null && parent?.slug !== page.slug)
+    error = "That comment can't be replied to.";
 
   if (!error) {
-    await db.insert(comments).values({ slug: page.slug, body, author });
+    await db.insert(comments).values({ slug: page.slug, body, author, parent_id: parentId });
     return Astro.redirect(`/talk/${page.slug}`);
   }
   Astro.response.status = 400; // show the page again, with the error
 }
 
 const results = await getComments(page.slug);
+
+const children = new Map<number | null, typeof results>();
+for (const c of results) {
+  children.set(c.parent_id, [...(children.get(c.parent_id) ?? []), c]);
+}
+
+const thread: ((typeof results)[number] & { depth: number })[] = [];
+function walk(parentId: number | null, depth: number) {
+  for (const comment of children.get(parentId) ?? []) {
+    thread.push({ ...comment, depth });
+    walk(comment.id, depth + 1);
+  }
+}
+
+walk(null, 0);
 ---
 
 <Base title={"Talk: " + page.title} page={page} tab="talk">
   <h1>Talk: {page.title}</h1>
-  <ul>
-    {results.map((comment) => (
-      <li>
+  <ul class="thread">
+    {thread.map((comment) => (
+      <li style={`--depth: ${Math.min(comment.depth, 5)}`}>
         <div set:html={renderMarkdown(comment.body, slugs)} />
         <p>
           - {comment.author} (<LocalTime value={comment.saved_at} />)
         </p>
+        <details open={comment.id === parentId}>
+          <summary>Reply</summary>
+          {error && comment.id === parentId && <FormError message={error} />}
+          <form method="POST">
+            <input type="hidden" name="parent_id" value={comment.id} />
+            <textarea name="body" rows="3" required>{comment.id === parentId ? body : ""}</textarea>
+            <input
+              name="author"
+              placeholder="Your name"
+              value={comment.id === parentId ? author : ""}
+              required
+            />
+            <button>Reply</button>
+          </form>
+        </details>
       </li>
     ))}
   </ul>
-  {error && <FormError message={error} />}
+  {/* Errors from a reply show inside that reply; a bad parent has no reply form, so show it here. */}
+  {error && !thread.some((c) => c.id === parentId) && <FormError message={error} />}
   <form method="POST">
-    <textarea name="body" rows="4" required>{body}</textarea>
-    <input name="author" placeholder="Your name" value={author} required />
+    <textarea name="body" rows="4" required>{parentId === null ? body : ""}</textarea>
+    <input name="author" placeholder="Your name" value={parentId === null ? author : ""} required />
     <button>Post</button>
   </form>
 </Base>

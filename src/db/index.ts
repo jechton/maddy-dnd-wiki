@@ -49,6 +49,10 @@ export function getRevisions(slug: string) {
     .all();
 }
 
+export function getComment(id: number) {
+  return getDb().select().from(comments).where(eq(comments.id, id)).get();
+}
+
 export function getComments(slug: string) {
   return getDb()
     .select()

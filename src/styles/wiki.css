@@ -239,3 +239,9 @@ textarea.page-body {
   border: 1px solid var(--error);
   padding: 0.5rem 0.75rem;
 }
+
+.thread li {
+  margin-left: calc(var(--depth) * 1.5rem);
+  border-left: 2px solid var(--border);
+  padding-left: 0.5rem;
+}
