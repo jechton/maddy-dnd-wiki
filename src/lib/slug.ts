@@ -8,7 +8,7 @@ export const slugify = (title: string) =>
 
 // Page files and folders in src/pages can't be wiki slugs
 const files = Object.keys(
-  import.meta.glob(["/src/pages/*.{astro,md}", "/src/pages/*/**/*.{astro,md}"]),
+  import.meta.glob(["/src/pages/*.{astro,md,ts}", "/src/pages/*/**/*.{astro,md,ts}"]),
 );
 
 const reserved = new Set(

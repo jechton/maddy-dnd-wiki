@@ -1,6 +1,7 @@
 ---
 import { eq } from "drizzle-orm";
 
+import Editor from "@/components/Editor.astro";
 import FormError from "@/components/FormError.astro";
 import { getAnyPage, getDb } from "@/db";
 import { pages, redirects, revisions } from "@/db/schema";
@@ -49,7 +50,7 @@ if (Astro.request.method === "POST") {
   {error && <FormError message={error} />}
   <form method="POST">
     <input name="title" type="text" placeholder="Title" value={title} required />
-    <textarea class="page-body" name="body" placeholder="Body" required>{body}</textarea>
+    <Editor value={body} />
     <input name="author" placeholder="Your name" value={author} required />
     <button>Create</button>
   </form>

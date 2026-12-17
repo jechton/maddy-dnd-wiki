@@ -1,0 +1,61 @@
+---
+import { IMAGE_TYPES } from "@/pages/upload";
+
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+---
+
+<textarea class="page-body" name="body" placeholder="Body" required>{value}</textarea>
+<label>
+  Add image
+  <input class="image-input" type="file" accept={IMAGE_TYPES.join(",")} />
+</label>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>(".image-input")!;
+  const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
+  const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
+
+  const toBlob = (canvas: HTMLCanvasElement, type: string) =>
+    new Promise<Blob>((resolve) => canvas.toBlob((blob) => resolve(blob!), type, 0.8));
+
+  async function shrink(file: File) {
+    if (file.type === "image/gif") return file;
+
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / bitmap.width); // never enlarge
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width * scale;
+    canvas.height = bitmap.height * scale;
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const webp = await toBlob(canvas, "image/webp");
+    return webp.type === "image/webp" ? webp : toBlob(canvas, "image/jpeg");
+  }
+
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const form = new FormData();
+    form.append("image", await shrink(file));
+    form.append("author", author.value);
+
+    const response = await fetch("/upload", { method: "POST", body: form });
+    const message = await response.text();
+
+    if (response.ok)
+      textarea.setRangeText(
+        `\n${message}\n`,
+        textarea.selectionStart,
+        textarea.selectionEnd,
+        "end",
+      );
+    else alert(message);
+
+    input.value = "";
+  });
+</script>

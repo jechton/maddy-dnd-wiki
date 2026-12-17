@@ -33,3 +33,13 @@ export const redirects = sqliteTable("redirects", {
   from_slug: text().primaryKey(), // old address
   to_slug: text().notNull(), // new address
 });
+
+export const images = sqliteTable("images", {
+  id: integer().primaryKey(),
+  content_type: text().notNull(),
+  data: text().notNull(), // the image as base64
+  author: text().notNull().default("unknown"),
+  saved_at: text()
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
