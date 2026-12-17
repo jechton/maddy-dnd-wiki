@@ -309,6 +309,10 @@ summary {
   cursor: pointer;
 }
 
+details > ul {
+  margin: 0.25rem 0;
+}
+
 /*
  * ── talk page ───────────────────────────────────────────────────────────
 */

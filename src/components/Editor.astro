@@ -13,6 +13,30 @@ const { value } = Astro.props;
   <textarea class="page-body" name="body" required>{value}</textarea>
 </label>
 
+<details>
+  <summary>Formatting help</summary>
+  <ul>
+    <li>
+      Bold: <code>**text**</code>
+    </li>
+    <li>
+      Italic: <code>*text*</code>
+    </li>
+    <li>
+      Heading: <code>## text</code>
+    </li>
+    <li>
+      List: <code>- text</code>
+    </li>
+    <li>
+      Links: <code>[text](url), [[Page]], [[Page|label]]</code>
+    </li>
+    <li>
+      Images: <code>![alt text|optional width](/img/id)</code>
+    </li>
+  </ul>
+</details>
+
 <fieldset>
   <legend>Add an image</legend>
   <label>
