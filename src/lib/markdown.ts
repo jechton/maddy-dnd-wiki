@@ -36,5 +36,20 @@ md.inline.ruler.before("link", "wikilink", (state, silent) => {
   return true;
 });
 
+const renderImage = md.renderer.rules.image!;
+
+md.renderer.rules.image = (tokens, idx, options, env, self) => {
+  const token = tokens[idx];
+  const last = token.children?.at(-1); // the last piece of the alt text
+  const match = last?.content.match(/\|(\d+)$/); // "|300" at the end
+
+  if (last && match) {
+    token.attrSet("width", match[1]);
+    last.content = last.content.slice(0, match.index!);
+  }
+
+  return renderImage(tokens, idx, options, env, self);
+};
+
 export const renderMarkdown = (src: string, slugs: Set<string>) =>
   md.render(src, { slugs } satisfies Env);

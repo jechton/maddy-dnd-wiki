@@ -36,5 +36,5 @@ export const POST: APIRoute = async ({ request }) => {
     .values({ content_type: file.type, data, author })
     .returning({ id: images.id });
 
-  return new Response(`![image](/img/${row.id})`);
+  return new Response(`![alt text](/img/${row.id})`);
 };
