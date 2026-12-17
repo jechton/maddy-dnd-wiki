@@ -6,3 +6,5 @@ pre-commit:
       stage_fixed: true
     - name: knip
       run: pnpm knip
+    - name: astro check
+      run: pnpm astro check
