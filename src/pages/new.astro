@@ -49,9 +49,15 @@ if (Astro.request.method === "POST") {
   <h1>New Page</h1>
   {error && <FormError message={error} />}
   <form method="POST">
-    <input name="title" type="text" placeholder="Title" value={title} required />
+    <label>
+      <span>Title</span>
+      <input name="title" type="text" value={title} required />
+    </label>
+    <label>
+      <span>Your name</span>
+      <input name="author" value={author} required />
+    </label>
     <Editor value={body} />
-    <input name="author" placeholder="Your name" value={author} required />
     <button>Create</button>
   </form>
 </Base>

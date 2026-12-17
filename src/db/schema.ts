@@ -42,4 +42,6 @@ export const images = sqliteTable("images", {
   saved_at: text()
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
+  name: text(),
+  deleted_at: text(), // null = live, set to delete time when removed
 });

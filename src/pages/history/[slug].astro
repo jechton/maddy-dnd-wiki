@@ -21,7 +21,10 @@ const results = await getRevisions(page.slug);
           <form method="POST" action={"/edit/" + page.slug}>
             <input type="hidden" name="title" value={page.title} />
             <input type="hidden" name="body" value={revision.body} />
-            <input name="author" placeholder="Your name" required />
+            <label>
+              <span>Your name</span>
+              <input name="author" required />
+            </label>
             <button>Restore</button>
           </form>
         )}

@@ -161,6 +161,10 @@ aside a {
     white-space: nowrap;
     border: 1px solid transparent;
 
+    &:hover {
+      background: var(--surface-muted);
+    }
+
     &[aria-current="page"] {
       color: var(--text);
       border: 1px solid var(--border);
@@ -178,6 +182,10 @@ a {
 
   &:visited {
     color: var(--link-visited);
+  }
+
+  &:hover {
+    text-decoration-thickness: 2px;
   }
 
   &.new {
@@ -204,9 +212,24 @@ li form {
   gap: 0.5rem;
   margin-top: 0.25rem;
   flex-wrap: wrap;
+  align-items: flex-end;
 
   input {
     width: 12rem;
+  }
+}
+
+/* replies stack like the main comment form */
+li details form {
+  flex-direction: column;
+  align-items: stretch;
+
+  & button {
+    align-self: flex-start;
+  }
+
+  & input {
+    width: 100%;
   }
 }
 
@@ -219,6 +242,33 @@ textarea {
   min-height: 2.75rem;
 }
 
+fieldset {
+  margin: 0;
+}
+
+/* notched labels: the text sits on the field's top border */
+label {
+  display: block;
+  position: relative;
+  margin-top: 0.6rem;
+
+  & > span {
+    position: absolute;
+    top: 0;
+    left: 0.6rem;
+    translate: 0 -50%; /* pull up so the line runs through the middle */
+    padding: 0 0.3rem;
+    font-size: 0.75rem;
+    background: var(--surface); /* hides the line behind the text */
+  }
+
+  & input,
+  & textarea {
+    width: 100%;
+    background: transparent;
+  }
+}
+
 button {
   justify-self: start;
   padding: 0.4rem 1rem;
@@ -226,6 +276,21 @@ button {
   background: var(--surface-muted);
   cursor: pointer;
   min-height: 2.75rem;
+
+  &:hover {
+    border-color: var(--text);
+    filter: brightness(1.15);
+  }
+
+  &.danger {
+    color: var(--surface);
+    background: var(--error);
+    border-color: var(--error);
+
+    &:hover {
+      filter: brightness(0.9);
+    }
+  }
 }
 
 /* page body box: about half the screen tall, so the whole form fits */
@@ -240,8 +305,56 @@ textarea.page-body {
   padding: 0.5rem 0.75rem;
 }
 
+summary {
+  cursor: pointer;
+}
+
+/*
+ * ── talk page ───────────────────────────────────────────────────────────
+*/
 .thread li {
   margin-left: calc(var(--depth) * 1.5rem);
   border-left: 2px solid var(--border);
   padding-left: 0.5rem;
+}
+
+/*
+ * ── images page ─────────────────────────────────────────────────────────
+*/
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+
+  & figure {
+    margin: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+  }
+
+  & img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain; /* show the whole picture, no cropping */
+  }
+
+  & figcaption {
+    display: grid;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+
+    & :is(p, ul) {
+      margin: 0.25rem 0;
+    }
+  }
+
+  & .deleted {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    opacity: 0.6;
+  }
 }

@@ -73,13 +73,18 @@ walk(null, 0);
           {error && comment.id === parentId && <FormError message={error} />}
           <form method="POST">
             <input type="hidden" name="parent_id" value={comment.id} />
-            <textarea name="body" rows="3" required>{comment.id === parentId ? body : ""}</textarea>
-            <input
-              name="author"
-              placeholder="Your name"
-              value={comment.id === parentId ? author : ""}
-              required
-            />
+            <label>
+              <span>Reply</span>
+              <textarea
+                name="body"
+                rows="3"
+                required
+              >{comment.id === parentId ? body : ""}</textarea>
+            </label>
+            <label>
+              <span>Your name</span>
+              <input name="author" value={comment.id === parentId ? author : ""} required />
+            </label>
             <button>Reply</button>
           </form>
         </details>
@@ -89,8 +94,14 @@ walk(null, 0);
   {/* Errors from a reply show inside that reply; a bad parent has no reply form, so show it here. */}
   {error && !thread.some((c) => c.id === parentId) && <FormError message={error} />}
   <form method="POST">
-    <textarea name="body" rows="4" required>{parentId === null ? body : ""}</textarea>
-    <input name="author" placeholder="Your name" value={parentId === null ? author : ""} required />
+    <label>
+      <span>Comment</span>
+      <textarea name="body" rows="4" required>{parentId === null ? body : ""}</textarea>
+    </label>
+    <label>
+      <span>Your name</span>{" "}
+      <input name="author" value={parentId === null ? author : ""} required />
+    </label>{" "}
     <button>Post</button>
   </form>
 </Base>

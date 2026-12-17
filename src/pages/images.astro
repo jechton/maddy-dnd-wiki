@@ -1,0 +1,85 @@
+---
+import { desc, eq, sql, isNull } from "drizzle-orm";
+
+import { getDb } from "@/db";
+import { images, pages } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+
+const results = await getDb()
+  .select({
+    id: images.id,
+    name: images.name,
+    author: images.author,
+    deleted_at: images.deleted_at,
+  })
+  .from(images)
+  .orderBy(desc(images.id));
+
+const livePages = await getDb()
+  .select({ slug: pages.slug, title: pages.title, body: pages.body })
+  .from(pages)
+  .where(isNull(pages.deleted_at));
+
+const usedOn = (id: number) => livePages.filter((page) => page.body.includes(`/img/${id}`));
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const id = Number(form.get("id"));
+  const deleted_at = form.get("action") === "delete" ? sql`CURRENT_TIMESTAMP` : null;
+  await getDb().update(images).set({ deleted_at }).where(eq(images.id, id));
+  return Astro.redirect("/images");
+}
+---
+
+<Base title="Images">
+  <h1>Images</h1>
+  <ul class="gallery">
+    {results.map((image) => (
+      <li>
+        <figure>
+          {image.deleted_at ? (
+            <p class="deleted">Deleted</p>
+          ) : (
+            <img src={`/img/${image.id}`} alt={image.name ?? ""} />
+          )}
+          <figcaption>
+            <strong>{image.name ?? "Untitled"}</strong>
+            <span>by {image.author}</span>
+            {usedOn(image.id).length > 0 ? (
+              <details>
+                <summary>
+                  Used on {usedOn(image.id).length}{" "}
+                  {usedOn(image.id).length === 1 ? "page" : "pages"}
+                </summary>
+                <ul>
+                  {usedOn(image.id).map((page) => (
+                    <li>
+                      <a href={`/${page.slug}`}>{page.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <p>Not used on any page</p>
+            )}
+            <form method="POST">
+              <input type="hidden" name="id" value={image.id} />
+              {image.deleted_at ? (
+                <button name="action" value="restore">
+                  Restore
+                </button>
+              ) : (
+                <details>
+                  <summary>Delete</summary>
+                  <button name="action" value="delete" class="danger">
+                    Yes, delete
+                  </button>
+                </details>
+              )}
+            </form>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</Base>

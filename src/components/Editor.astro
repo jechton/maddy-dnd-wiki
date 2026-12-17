@@ -8,14 +8,26 @@ interface Props {
 const { value } = Astro.props;
 ---
 
-<textarea class="page-body" name="body" placeholder="Body" required>{value}</textarea>
 <label>
-  Add image
-  <input class="image-input" type="file" accept={IMAGE_TYPES.join(",")} />
+  <span>Body</span>
+  <textarea class="page-body" name="body" required>{value}</textarea>
 </label>
 
+<fieldset>
+  <legend>Add an image</legend>
+  <label>
+    <span>Name (optional)</span>
+    <input type="text" class="image-name" />
+  </label>
+  <label>
+    <span>File</span>
+    <input class="image-input" type="file" accept={IMAGE_TYPES.join(",")} />
+  </label>
+</fieldset>
+
 <script>
-  const input = document.querySelector<HTMLInputElement>(".image-input")!;
+  const imageInput = document.querySelector<HTMLInputElement>(".image-input")!;
+  const imageName = document.querySelector<HTMLInputElement>(".image-name")!;
   const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
   const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
 
@@ -36,13 +48,14 @@ const { value } = Astro.props;
     return webp.type === "image/webp" ? webp : toBlob(canvas, "image/jpeg");
   }
 
-  input.addEventListener("change", async () => {
-    const file = input.files?.[0];
+  imageInput.addEventListener("change", async () => {
+    const file = imageInput.files?.[0];
     if (!file) return;
 
     const form = new FormData();
     form.append("image", await shrink(file));
     form.append("author", author.value);
+    form.append("name", imageName.value);
 
     const response = await fetch("/upload", { method: "POST", body: form });
     const message = await response.text();
@@ -56,6 +69,7 @@ const { value } = Astro.props;
       );
     else alert(message);
 
-    input.value = "";
+    imageInput.value = "";
+    imageName.value = "";
   });
 </script>

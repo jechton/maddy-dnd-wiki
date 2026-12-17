@@ -13,6 +13,9 @@ export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
   const file = form.get("image");
   const author = text(form, "author");
+  const name = text(form, "name")
+    .replace(/[\[\]|]/g, "")
+    .slice(0, 100);
 
   if (!author) {
     return new Response("Enter your name first", { status: 400 });
@@ -33,8 +36,8 @@ export const POST: APIRoute = async ({ request }) => {
   const db = getDb();
   const [row] = await db
     .insert(images)
-    .values({ content_type: file.type, data, author })
+    .values({ content_type: file.type, data, author, name })
     .returning({ id: images.id });
 
-  return new Response(`![alt text](/img/${row.id})`);
+  return new Response(`![${name || "alt text"}](/img/${row.id})`);
 };
