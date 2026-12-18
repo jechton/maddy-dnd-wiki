@@ -315,6 +315,10 @@ textarea.page-body {
   flex-wrap: wrap;
   gap: 0.25rem;
 
+  &[hidden] {
+    display: none;
+  }
+
   & button,
   & .heading-menu {
     display: flex;

@@ -19,17 +19,23 @@ const titles = (
 ).map((p) => p.title);
 
 const tools = [
-  ["Bold", "**", "**"],
-  ["Italic", "*", "*"],
-  ["Link", "[", "](url)"],
+  ["Bold", "**", "**", "b"],
+  ["Italic", "*", "*", "i"],
+  ["Link", "[", "](url)", "k"],
   ["Wiki link", "[[", "]]"],
   ["List", "- ", ""],
 ];
 ---
 
-<div class="toolbar">
-  {tools.map(([label, before, after]) => (
-    <button type="button" data-before={before} data-after={after}>
+<div class="toolbar" hidden>
+  {tools.map(([label, before, after, key]) => (
+    <button
+      type="button"
+      data-before={before}
+      data-after={after}
+      data-key={key}
+      title={key ? `${label} (Ctrl+${key.toUpperCase()})` : undefined}
+    >
       {label}
     </button>
   ))}
@@ -114,6 +120,8 @@ const tools = [
   const preview = document.querySelector<HTMLDivElement>(".preview")!;
   let timer: number;
 
+  document.querySelector<HTMLElement>(".toolbar")!.hidden = false; // buttons need JS
+
   // shortcut: execCommand is deprecated but is the only way to keep Ctrl+Z working.
   // Upgrade path: setRangeText if browsers drop it. Empty text deletes the selection.
   const exec = document as unknown as {
@@ -164,7 +172,16 @@ const tools = [
           textarea.value.slice(start - before.length, start) === before &&
           textarea.value.slice(end, end + after.length) === after;
 
-        if (wrapped) {
+        // the selection itself includes the marks: **word**
+        const inside =
+          selected.length >= before.length + after.length &&
+          selected.startsWith(before) &&
+          selected.endsWith(after) &&
+          !(before === "*" && selected.startsWith("**")); // Italic must not eat half of Bold
+
+        if (inside) {
+          text = selected.slice(before.length, selected.length - after.length);
+        } else if (wrapped) {
           start -= before.length;
           end += after.length;
           text = selected;
@@ -176,6 +193,11 @@ const tools = [
       textarea.focus();
       textarea.setSelectionRange(start, end);
       insert(text);
+
+      // nothing selected: put the cursor between the marks, like **|**
+      if (after && text === before + after) {
+        textarea.setSelectionRange(start + before.length, start + before.length);
+      }
     });
   });
 
@@ -316,8 +338,11 @@ const tools = [
   }
 
   function pick(title: string) {
-    const start = textarea.value.lastIndexOf("[[", textarea.selectionStart) + 2;
-    textarea.setSelectionRange(start, textarea.selectionStart);
+    const cursor = textarea.selectionStart;
+    const start = textarea.value.lastIndexOf("[[", cursor) + 2;
+    // swallow the rest of the typed word and any existing ]] after the cursor
+    const rest = textarea.value.slice(cursor).match(/^[^\]|\n]*(\]\])?/)![0];
+    textarea.setSelectionRange(start, cursor + rest.length);
     insert(title + "]]");
   }
 
@@ -335,5 +360,15 @@ const tools = [
 
     e.preventDefault(); // stop the cursor moving or a newline being typed
     highlight();
+  });
+  // Ctrl/Cmd + key clicks the toolbar button that owns that key.
+  textarea.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const button = [...document.querySelectorAll<HTMLButtonElement>(".toolbar button")].find(
+      (b) => b.dataset.key === e.key.toLowerCase(),
+    );
+    if (!button) return;
+    e.preventDefault(); // stop the browser's own Ctrl+B / Ctrl+K
+    button.click();
   });
 </script>
