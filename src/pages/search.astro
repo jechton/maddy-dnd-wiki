@@ -1,0 +1,30 @@
+---
+import { searchPages } from "@/db";
+import Base from "@/layouts/Base.astro";
+
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const results = q ? await searchPages(q) : [];
+---
+
+<Base title={q ? `Search: ${q}` : "Search"}>
+  <h1>Search</h1>
+  <form method="get" action="/search">
+    <label>
+      <span>Search</span>
+      <input type="search" name="q" value={q} />
+    </label>
+    <button>Search</button>
+  </form>
+
+  {results === null && <p role="alert">That search is too long. Try fewer words.</p>}
+  {q && results && results.length === 0 && <p>No pages match "{q}".</p>}
+  {results && results.length > 0 && (
+    <ul>
+      {results.map((page) => (
+        <li>
+          <a href={"/" + page.slug}>{page.title}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

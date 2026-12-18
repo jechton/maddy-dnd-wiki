@@ -61,6 +61,12 @@ const { title, page, tab } = Astro.props;
           </li>
         </ul>
       </nav>
+      <form role="search" action="/search">
+        <label>
+          <span>Search</span>
+          <input type="search" name="q" required />
+        </label>
+      </form>
       <button type="button" data-theme-toggle>
         Theme
       </button>

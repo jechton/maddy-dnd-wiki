@@ -90,9 +90,17 @@ aside {
     gap: 1rem;
   }
 
+  form {
+    flex: 1 1 10rem; /* share the top bar on phones */
+  }
+
   @media (min-width: 48rem) {
     display: block;
     padding: 1rem;
+
+    form {
+      margin-top: 0.5rem;
+    }
 
     ul {
       display: block;

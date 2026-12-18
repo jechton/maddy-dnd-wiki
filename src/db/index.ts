@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { and, eq, isNull, desc, asc } from "drizzle-orm";
+import { and, eq, isNull, desc, asc, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { comments, pages, redirects, revisions } from "./schema";
@@ -28,6 +28,27 @@ export async function getAnyPage(slug: string | undefined) {
 
 export function listPages() {
   return getDb().select().from(pages).where(live).all();
+}
+
+// Live pages whose title or body contains the text. %, _ and \ in the input are
+// escaped so they match themselves instead of acting as wildcards.
+// Returns null when the search is too long: D1 rejects a LIKE pattern over 50 bytes.
+export async function searchPages(q: string) {
+  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  if (new TextEncoder().encode(pattern).length > 50) return null;
+  return getDb()
+    .select({ slug: pages.slug, title: pages.title, body: pages.body })
+    .from(pages)
+    .where(
+      and(
+        live,
+        or(
+          sql`${pages.title} LIKE ${pattern} ESCAPE '\\'`,
+          sql`${pages.body} LIKE ${pattern} ESCAPE '\\'`,
+        ),
+      ),
+    )
+    .all();
 }
 
 // Where an old page address now points, if the page was renamed.
