@@ -6,13 +6,14 @@ export default defineConfig({
     name: "maddy-dnd-wiki",
     compatibilityDate: "2026-12-08",
     compatibilityFlags: ["global_fetch_strictly_public"],
+    domains: ["bpnation.monster"],
     entrypoint,
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({
         name: "wiki-db",
-        id: "f58c9fb4-1262-4c87-9c94-cc212fdcfe33",
-      }), // id is a local stand-in for now
+        id: "f0da7d2e-222c-4312-a277-899c15ede391",
+      }),
     },
     observability: {
       enabled: true,

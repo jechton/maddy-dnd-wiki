@@ -1,5 +1,5 @@
 [env]
-DB_ID = "f58c9fb4-1262-4c87-9c94-cc212fdcfe33"
+DB_ID = "f0da7d2e-222c-4312-a277-899c15ede391"
 
 [tasks.dev]
 run = "pnpm dev"
