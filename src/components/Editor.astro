@@ -403,4 +403,30 @@ const tools = [
     e.preventDefault(); // stop the browser's own Ctrl+B / Ctrl+K
     button.click();
   });
+
+  // Auto-close: a second * or [ in a row adds the closing pair; typing a closer that is
+  // already there steps over it. shortcut: phone keyboards often report key "Unidentified",
+  // so this does nothing there and typing still works normally.
+  const CLOSERS: Record<string, string> = { "*": "**", "[": "]]" };
+
+  textarea.addEventListener("keydown", (e) => {
+    const at = textarea.selectionStart;
+    if (e.ctrlKey || e.metaKey || e.altKey || at !== textarea.selectionEnd) return;
+    const value = textarea.value;
+
+    if ((e.key === "*" || e.key === "]") && value[at] === e.key) {
+      e.preventDefault();
+      textarea.setSelectionRange(at + 1, at + 1);
+      return;
+    }
+
+    const closer = CLOSERS[e.key];
+    // the char before is the same key, and it isn't the third in a row (***)
+    if (closer && value[at - 1] === e.key && value[at - 2] !== e.key) {
+      e.preventDefault();
+      insert(e.key + closer);
+      textarea.setSelectionRange(at + 1, at + 1);
+      show(); // the cursor moved after the input event, so refresh the page list
+    }
+  });
 </script>
