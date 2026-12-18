@@ -528,3 +528,55 @@ mark {
   background: light-dark(#fff3a3, #5c5200);
   color: inherit;
 }
+
+/* infobox: a facts table written as an ```infobox block (see lib/markdown.ts) */
+.infobox {
+  width: 100%;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+  background: var(--surface-muted);
+  font-size: 0.9rem;
+
+  @media (min-width: 48rem) {
+    float: right;
+    width: 18rem;
+    margin: 0 0 1rem 1rem;
+  }
+
+  & caption {
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    background: var(--surface-muted);
+    font-weight: bold;
+    text-align: center;
+  }
+
+  & th,
+  & td {
+    padding: 0.3rem 0.5rem;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  & th {
+    width: 40%;
+    text-align: left;
+  }
+
+  & img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  & td[colspan] {
+    text-align: center;
+  }
+
+  & td p {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+  }
+}

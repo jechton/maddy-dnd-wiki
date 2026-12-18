@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 
+import { isSafeImage, parseInfobox } from "@/lib/infobox";
 import { slugify } from "@/lib/slug";
 
 type Env = { slugs: Set<string> };
@@ -49,6 +50,35 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   }
 
   return renderImage(tokens, idx, options, env, self);
+};
+
+const renderFence = md.renderer.rules.fence!;
+
+// A ```infobox block becomes a facts table. Everything user-written goes through
+// escapeHtml or renderInline (which escapes), so html: false still protects the page.
+md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+  const token = tokens[idx];
+  if (token.info.trim() !== "infobox") return renderFence(tokens, idx, options, env, self);
+
+  const box = parseInfobox(token.content);
+  const esc = md.utils.escapeHtml;
+
+  const title = box.title ? `<caption>${esc(box.title)}</caption>` : "";
+  const picture =
+    box.image && isSafeImage(box.image)
+      ? `<tr><td colspan="2"><img src="${esc(box.image)}" alt="${esc(box.title)}">` +
+        (box.caption ? `<p>${md.renderInline(box.caption, env)}</p>` : "") +
+        `</td></tr>`
+      : "";
+  const rows = box.rows
+    .map(
+      ([key, value]) =>
+        `<tr><th scope="row">${esc(key)}</th><td>${md.renderInline(value, env)}</td></tr>`,
+    )
+    .join("");
+
+  if (!title && !picture && !rows) return "";
+  return `<table class="infobox">${title}<tbody>${picture}${rows}</tbody></table>\n`;
 };
 
 export const renderMarkdown = (src: string, slugs: Set<string>) =>

@@ -53,6 +53,9 @@ const tools = [
       <option value="###### ">Heading 6 (smallest)</option>
     </select>
   </span>
+  <button type="button" class="infobox-button">
+    Infobox
+  </button>
 </div>
 
 <label>
@@ -91,6 +94,11 @@ const tools = [
     </li>
     <li>
       Links: <code>[text](url), [[Page]], [[Page|label]]</code>
+    </li>
+    <li>
+      Infobox (a facts box on the right): click the Infobox button, then fill in the lines. Add one
+      <code>Name: value</code> line per fact. A picture line looks like
+      <code>image: /img/12</code>. Empty lines are left out.
     </li>
     <li>
       Images: <code>![alt text|optional width](/img/id)</code>
@@ -166,6 +174,22 @@ const tools = [
   // editing toolbar
   const headingSelect = document.querySelector("select")!;
 
+  // One blank infobox. Lines left empty are skipped when the page is shown.
+  document.querySelector(".infobox-button")!.addEventListener("click", () => {
+    const at = textarea.selectionStart;
+    // start on a fresh line, with a blank line before the box if there's text above
+    const lead = at === 0 || textarea.value[at - 1] === "\n" ? "" : "\n\n";
+    const opening = "```infobox\ntitle: ";
+
+    textarea.focus();
+    textarea.setSelectionRange(at, textarea.selectionEnd);
+    insert(`${lead}${opening}\nimage: \ncaption: \nKey: value\n\`\`\`\n\n`);
+
+    // put the cursor after "title: ", ready to type
+    const cursor = at + lead.length + opening.length;
+    textarea.setSelectionRange(cursor, cursor);
+  });
+
   headingSelect.addEventListener("change", () => {
     const at = textarea.selectionStart;
     const lineStart = at === 0 ? 0 : textarea.value.lastIndexOf("\n", at - 1) + 1;
@@ -180,7 +204,8 @@ const tools = [
     headingSelect.selectedIndex = 0; // show "Heading" again
   });
 
-  document.querySelectorAll<HTMLButtonElement>(".toolbar button").forEach((button) => {
+  // the wrap buttons only: the Infobox button has its own handler
+  document.querySelectorAll<HTMLButtonElement>(".toolbar button[data-before]").forEach((button) => {
     button.addEventListener("click", () => {
       const before = button.dataset.before!;
       const after = button.dataset.after!;
