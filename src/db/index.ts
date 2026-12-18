@@ -1,8 +1,9 @@
 import { env } from "cloudflare:workers";
-import { and, eq, isNull, desc, asc, or, sql } from "drizzle-orm";
+import { and, eq, isNull, desc, asc, or, sql, getTableColumns } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 
-import { comments, pages, redirects, revisions } from "./schema";
+import { comments, pages, redirects, revisions, users } from "./schema";
 
 export function getDb() {
   return drizzle(env.DB);
@@ -61,10 +62,17 @@ export async function getSlugs() {
   return new Set(rows.map((row) => row.slug));
 }
 
+// What to show as the author: the writer's current name, so a rename shows everywhere,
+// or the name typed when the row was written (rows from before sign-in have no email).
+// Use it with .leftJoin(users, eq(users.email, table.author_email)).
+export const shownAuthor = (written: SQLiteColumn) =>
+  sql<string>`coalesce(${users.name}, ${written})`;
+
 export function getRevisions(slug: string) {
   return getDb()
-    .select()
+    .select({ ...getTableColumns(revisions), author: shownAuthor(revisions.author) })
     .from(revisions)
+    .leftJoin(users, eq(users.email, revisions.author_email))
     .where(eq(revisions.slug, slug))
     .orderBy(desc(revisions.id))
     .all();
@@ -76,8 +84,9 @@ export function getComment(id: number) {
 
 export function getComments(slug: string) {
   return getDb()
-    .select()
+    .select({ ...getTableColumns(comments), author: shownAuthor(comments.author) })
     .from(comments)
+    .leftJoin(users, eq(users.email, comments.author_email))
     .where(eq(comments.slug, slug))
     .orderBy(asc(comments.id))
     .all();

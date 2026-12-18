@@ -12,7 +12,7 @@ const MAX_BYTES = 1_000_000;
 export const POST: APIRoute = async ({ request, locals }) => {
   const form = await request.formData();
   const file = form.get("image");
-  const author = locals.name; // from the sign-in, never from the form
+  const { name: author, email: author_email } = locals; // from the sign-in, never from the form
   const name = text(form, "name")
     .replace(/[\[\]|]/g, "")
     .slice(0, 100);
@@ -34,7 +34,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const db = getDb();
   const [row] = await db
     .insert(images)
-    .values({ content_type: file.type, data, author, name })
+    .values({ content_type: file.type, data, author, author_email, name })
     .returning({ id: images.id });
 
   return new Response(`![${name || "alt text"}](/img/${row.id})`);

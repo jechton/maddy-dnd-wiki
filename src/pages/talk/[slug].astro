@@ -18,7 +18,7 @@ const db = getDb();
 
 // What the form shows. On a failed POST these hold what the visitor typed.
 let body = "";
-const author = Astro.locals.name; // from the sign-in, never from the form
+const { name: author, email: author_email } = Astro.locals; // from the sign-in, never from the form
 let error = "";
 let parentId: number | null = null; // the comment being replied to, if any
 
@@ -34,7 +34,9 @@ if (Astro.request.method === "POST") {
     error = "That comment can't be replied to.";
 
   if (!error) {
-    await db.insert(comments).values({ slug: page.slug, body, author, parent_id: parentId });
+    await db
+      .insert(comments)
+      .values({ slug: page.slug, body, author, author_email, parent_id: parentId });
     return Astro.redirect(`/talk/${page.slug}`);
   }
   Astro.response.status = 400; // show the page again, with the error

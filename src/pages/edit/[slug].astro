@@ -20,7 +20,7 @@ const db = getDb();
 // What the form shows. On a failed POST these hold what the visitor typed.
 let title = page.title;
 let body = page.body;
-const author = Astro.locals.name; // from the sign-in, never from the form
+const { name: author, email: author_email } = Astro.locals; // from the sign-in, never from the form
 let error = "";
 
 if (Astro.request.method === "POST") {
@@ -55,11 +55,11 @@ if (Astro.request.method === "POST") {
         // The new name can't also be a redirect.
         db.delete(redirects).where(eq(redirects.from_slug, newSlug)),
         db.insert(redirects).values({ from_slug: page.slug, to_slug: newSlug }),
-        db.insert(revisions).values({ slug: newSlug, body, author }),
+        db.insert(revisions).values({ slug: newSlug, body, author, author_email }),
       ]);
     } else {
       await db.batch([
-        db.insert(revisions).values({ slug: page.slug, body, author }),
+        db.insert(revisions).values({ slug: page.slug, body, author, author_email }),
         db.update(pages).set({ title, body }).where(eq(pages.slug, page.slug)),
       ]);
     }

@@ -1,18 +1,19 @@
 ---
 import { desc, eq, sql, isNull } from "drizzle-orm";
 
-import { getDb } from "@/db";
-import { images, pages } from "@/db/schema";
+import { getDb, shownAuthor } from "@/db";
+import { images, pages, users } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 
 const results = await getDb()
   .select({
     id: images.id,
     name: images.name,
-    author: images.author,
+    author: shownAuthor(images.author),
     deleted_at: images.deleted_at,
   })
   .from(images)
+  .leftJoin(users, eq(users.email, images.author_email))
   .orderBy(desc(images.id));
 
 const livePages = await getDb()

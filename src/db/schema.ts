@@ -15,7 +15,10 @@ export const revisions = sqliteTable("revisions", {
   saved_at: text()
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
+  // author = the name typed or picked when it was written. author_email = who wrote it (null before
+  // sign-in); pages show that person's current name and fall back to author.
   author: text().notNull().default("unknown"),
+  author_email: text(),
 });
 
 export const comments = sqliteTable("comments", {
@@ -26,6 +29,7 @@ export const comments = sqliteTable("comments", {
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
   author: text().notNull().default("unknown"),
+  author_email: text(),
   parent_id: integer(), // null = top-level comment, otherwise the id of the comment it replies to
 });
 
@@ -39,6 +43,7 @@ export const images = sqliteTable("images", {
   content_type: text().notNull(),
   data: text().notNull(), // the image as base64
   author: text().notNull().default("unknown"),
+  author_email: text(),
   saved_at: text()
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
