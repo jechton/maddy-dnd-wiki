@@ -13,6 +13,8 @@ const { value } = Astro.props;
   <textarea class="page-body" name="body" required>{value}</textarea>
 </label>
 
+<div class="preview"></div>
+
 <details>
   <summary>Formatting help</summary>
   <ul>
@@ -50,11 +52,26 @@ const { value } = Astro.props;
 </fieldset>
 
 <script>
+  const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
   const imageInput = document.querySelector<HTMLInputElement>(".image-input")!;
   const imageName = document.querySelector<HTMLInputElement>(".image-name")!;
-  const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
   const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
+  const preview = document.querySelector<HTMLDivElement>(".preview")!;
+  let timer: number;
 
+  // markdown preview handling
+  textarea.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(async () => {
+      const form = new FormData();
+      form.append("body", textarea.value);
+      const response = await fetch("/preview", { method: "POST", body: form });
+      if (response.ok) preview.innerHTML = await response.text();
+    }, 400);
+  });
+  textarea.dispatchEvent(new Event("input")); // render preview as soon as page opened
+
+  // image upload handling
   const toBlob = (canvas: HTMLCanvasElement, type: string) =>
     new Promise<Blob>((resolve) => canvas.toBlob((blob) => resolve(blob!), type, 0.8));
 
@@ -84,14 +101,15 @@ const { value } = Astro.props;
     const response = await fetch("/upload", { method: "POST", body: form });
     const message = await response.text();
 
-    if (response.ok)
+    if (response.ok) {
       textarea.setRangeText(
         `\n${message}\n`,
         textarea.selectionStart,
         textarea.selectionEnd,
         "end",
       );
-    else alert(message);
+      textarea.dispatchEvent(new Event("input")); // count uploading image as entering text
+    } else alert(message);
 
     imageInput.value = "";
     imageName.value = "";

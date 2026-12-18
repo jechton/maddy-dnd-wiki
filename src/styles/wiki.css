@@ -299,6 +299,17 @@ textarea.page-body {
   min-height: 10rem;
 }
 
+.preview {
+  padding: 0 0.75rem;
+  border: 1px dashed var(--border);
+  max-height: 45dvh;
+  overflow-y: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .error {
   color: var(--error);
   border: 1px solid var(--error);
