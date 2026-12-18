@@ -1,6 +1,7 @@
 ---
 import { searchPages } from "@/db";
 import Base from "@/layouts/Base.astro";
+import { snippet } from "@/lib/snippet";
 
 const q = (Astro.url.searchParams.get("q") ?? "").trim();
 const results = q ? await searchPages(q) : [];
@@ -23,6 +24,16 @@ const results = q ? await searchPages(q) : [];
       {results.map((page) => (
         <li>
           <a href={"/" + page.slug}>{page.title}</a>
+          {(() => {
+            const s = snippet(page.body, q);
+            return (
+              <p class="snippet">
+                {s.before}
+                {s.match && <mark>{s.match}</mark>}
+                {s.after}
+              </p>
+            );
+          })()}
         </li>
       ))}
     </ul>

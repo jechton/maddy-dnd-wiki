@@ -516,3 +516,15 @@ details > ul {
     text-decoration: line-through;
   }
 }
+
+/* search results: a bit of the page around the match */
+.snippet {
+  margin: 0.1rem 0 0.75rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+mark {
+  background: light-dark(#fff3a3, #5c5200);
+  color: inherit;
+}
