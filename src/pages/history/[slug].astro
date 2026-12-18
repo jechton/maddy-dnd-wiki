@@ -1,4 +1,5 @@
 ---
+import Diff from "@/components/Diff.astro";
 import LocalTime from "@/components/LocalTime.astro";
 import { getPage, getRevisions } from "@/db";
 import Base from "@/layouts/Base.astro";
@@ -16,7 +17,9 @@ const results = await getRevisions(page.slug);
   <ul>
     {results.map((revision, i) => (
       <li>
-        <LocalTime value={revision.saved_at} /> by {revision.author}: {revision.body}
+        <LocalTime value={revision.saved_at} /> by {revision.author}
+        {/* what this edit changed: compared with the version before it */}
+        <Diff before={results[i + 1]?.body ?? ""} after={revision.body} />
         {i > 0 && (
           <form method="POST" action={"/edit/" + page.slug}>
             <input type="hidden" name="title" value={page.title} />

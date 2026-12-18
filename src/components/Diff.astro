@@ -1,0 +1,49 @@
+---
+import { diffWords } from "diff";
+
+interface Props {
+  before: string; // the older text ("" for a page's first version)
+  after: string;
+}
+
+const { before, after } = Astro.props;
+
+// Unchanged stretches past this length are cut down to their two ends, so a long
+// page with a one-word edit doesn't repeat the whole page when opened.
+const KEEP = 80;
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+let added = 0;
+let removed = 0;
+const parts = diffWords(before, after).map((part) => {
+  const kind = part.added ? "added" : part.removed ? "removed" : "same";
+  if (kind === "added") added += words(part.value);
+  if (kind === "removed") removed += words(part.value);
+  const text =
+    kind === "same" && part.value.length > KEEP * 3
+      ? part.value.slice(0, KEEP) + " … " + part.value.slice(-KEEP)
+      : part.value;
+  return { kind, text };
+});
+
+const summary = !before
+  ? `Page created (${added} words)`
+  : added || removed
+    ? `+${added} / -${removed} words`
+    : "No text changes";
+---
+
+<details class="diff-box">
+  <summary>{summary}</summary>
+  <p class="diff">
+    {parts.map((part) =>
+      part.kind === "added" ? (
+        <ins>{part.text}</ins>
+      ) : part.kind === "removed" ? (
+        <del>{part.text}</del>
+      ) : (
+        part.text
+      ),
+    )}
+  </p>
+</details>

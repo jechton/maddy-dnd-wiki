@@ -499,3 +499,20 @@ details > ul {
 .md-list {
   color: light-dark(#7a52b3, #b79af0);
 }
+
+/* history: what an edit changed. Underline and strike-through, so it doesn't rely on color. */
+.diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.25rem 0;
+
+  & ins {
+    background: light-dark(#d4f0d4, #1f4a24);
+    text-decoration: underline;
+  }
+
+  & del {
+    background: light-dark(#fbd5d5, #5a2323);
+    text-decoration: line-through;
+  }
+}
