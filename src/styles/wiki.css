@@ -353,6 +353,27 @@ textarea.page-body {
   }
 }
 
+.suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  position: absolute;
+  left: 0;
+  min-width: 12rem;
+  z-index: 1;
+
+  & li {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+  }
+  & li:hover,
+  & li.active {
+    background: var(--surface-muted);
+  }
+}
+
 .error {
   color: var(--error);
   border: 1px solid var(--error);

@@ -1,4 +1,8 @@
 ---
+import { isNull } from "drizzle-orm";
+
+import { getDb } from "@/db";
+import { pages } from "@/db/schema";
 import { IMAGE_TYPES } from "@/pages/upload";
 
 interface Props {
@@ -6,6 +10,13 @@ interface Props {
 }
 
 const { value } = Astro.props;
+
+const titles = (
+  await getDb()
+    .select({ title: pages.title, slug: pages.slug })
+    .from(pages)
+    .where(isNull(pages.deleted_at))
+).map((p) => p.title);
 
 const tools = [
   ["Bold", "**", "**"],
@@ -40,7 +51,16 @@ const tools = [
 
 <label>
   <span>Body</span>
-  <textarea class="page-body" name="body" required>{value}</textarea>
+  <textarea
+    class="page-body"
+    name="body"
+    required
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="suggestions"
+    aria-expanded="false"
+  >{value}</textarea>
+  <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
 </label>
 
 <div class="preview"></div>
@@ -81,6 +101,11 @@ const tools = [
   </label>
 </fieldset>
 
+<script
+  type="application/json"
+  id="page-titles"
+  set:html={JSON.stringify(titles).replaceAll("<", "\\u003c")}
+/>
 <script>
   const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
   const imageInput = document.querySelector<HTMLInputElement>(".image-input")!;
@@ -88,6 +113,16 @@ const tools = [
   const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
   const preview = document.querySelector<HTMLDivElement>(".preview")!;
   let timer: number;
+
+  // shortcut: execCommand is deprecated but is the only way to keep Ctrl+Z working.
+  // Upgrade path: setRangeText if browsers drop it. Empty text deletes the selection.
+  const exec = document as unknown as {
+    execCommand(command: string, showUI: boolean, value: string): boolean;
+  };
+
+  function insert(text: string) {
+    exec.execCommand(text ? "insertText" : "delete", false, text);
+  }
 
   // editing toolbar
   const headingSelect = document.querySelector("select")!;
@@ -100,8 +135,8 @@ const tools = [
 
     textarea.focus();
     textarea.setSelectionRange(lineStart, lineStart + marks.length);
-    if (chosen) document.execCommand("insertText", false, chosen);
-    else if (marks) document.execCommand("delete");
+    if (chosen) insert(chosen);
+    else if (marks) insert("");
 
     headingSelect.selectedIndex = 0; // show "Heading" again
   });
@@ -112,14 +147,14 @@ const tools = [
       const after = button.dataset.after!;
       let start = textarea.selectionStart;
       let end = textarea.selectionEnd;
-      let insert: string;
+      let text: string;
 
       if (!after) {
         // List: works on the whole line
         start = start === 0 ? 0 : textarea.value.lastIndexOf("\n", start - 1) + 1;
         const has = textarea.value.startsWith(before, start);
         end = has ? start + before.length : start;
-        insert = has ? "" : before;
+        text = has ? "" : before;
       } else {
         const selected = textarea.value.slice(start, end);
         // don't let Italic eat half of Bold's **
@@ -132,16 +167,15 @@ const tools = [
         if (wrapped) {
           start -= before.length;
           end += after.length;
-          insert = selected;
+          text = selected;
         } else {
-          insert = before + selected + after;
+          text = before + selected + after;
         }
       }
 
       textarea.focus();
       textarea.setSelectionRange(start, end);
-      if (insert) document.execCommand("insertText", false, insert);
-      else document.execCommand("delete");
+      insert(text);
     });
   });
 
@@ -199,5 +233,107 @@ const tools = [
 
     imageInput.value = "";
     imageName.value = "";
+  });
+
+  // autocomplete handling
+  const titles: string[] = JSON.parse(document.querySelector("#page-titles")!.textContent!);
+
+  // Returns matching titles, or null when the cursor isn't inside [[ ]].
+  function suggestions(): string[] | null {
+    const before = textarea.value.slice(0, textarea.selectionStart);
+    const match = before.match(/\[\[([^\]|]*)$/);
+    if (!match) return null;
+    const typed = match[1].toLowerCase();
+    return titles.filter((t) => t.toLowerCase().includes(typed)).slice(0, 8);
+  }
+
+  const list = document.querySelector<HTMLUListElement>(".suggestions")!;
+
+  // Bottom edge of the cursor's line, measured from the label's top.
+  // shortcut: ignores the scrollbar's width, so a very long page can be a few px off.
+  function lineBottom(): number {
+    const mirror = document.createElement("div");
+    const style = getComputedStyle(textarea);
+    for (const prop of [
+      "font-family",
+      "font-size",
+      "line-height",
+      "padding",
+      "border",
+      "width",
+      "box-sizing",
+      "letter-spacing",
+    ]) {
+      mirror.style.setProperty(prop, style.getPropertyValue(prop));
+    }
+    mirror.style.cssText +=
+      "position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;";
+    mirror.textContent = textarea.value.slice(0, textarea.selectionStart);
+
+    const end = document.createElement("span");
+    end.textContent = "."; // gives the last line a height
+    mirror.appendChild(end);
+    document.body.appendChild(mirror);
+
+    const bottom = end.offsetTop + end.offsetHeight;
+    mirror.remove();
+    return textarea.offsetTop + bottom - textarea.scrollTop;
+  }
+
+  let active = 0; // which suggestion is highlighted
+  function highlight() {
+    [...list.children].forEach((li, i) => {
+      li.classList.toggle("active", i === active);
+      li.ariaSelected = String(i === active);
+    });
+    textarea.setAttribute("aria-activedescendant", list.children[active]?.id ?? "");
+  }
+
+  function setHidden(hidden: boolean) {
+    list.hidden = hidden;
+    textarea.setAttribute("aria-expanded", String(!hidden));
+  }
+
+  function show() {
+    const found = suggestions();
+    list.replaceChildren(
+      ...(found ?? []).map((title, i) => {
+        const li = document.createElement("li");
+        li.textContent = title;
+        li.role = "option";
+        li.id = `suggestion-${i}`;
+        li.addEventListener("mousedown", (e) => {
+          e.preventDefault(); // keeps focus in the textarea
+          pick(title);
+        });
+        return li;
+      }),
+    );
+    setHidden(!found?.length);
+    list.style.top = `${lineBottom()}px`;
+    active = 0;
+    highlight();
+  }
+
+  function pick(title: string) {
+    const start = textarea.value.lastIndexOf("[[", textarea.selectionStart) + 2;
+    textarea.setSelectionRange(start, textarea.selectionStart);
+    insert(title + "]]");
+  }
+
+  textarea.addEventListener("input", show);
+  textarea.addEventListener("blur", () => setHidden(true));
+  textarea.addEventListener("keydown", (e) => {
+    if (list.hidden) return;
+    const count = list.children.length;
+
+    if (e.key === "ArrowDown") active = (active + 1) % count;
+    else if (e.key === "ArrowUp") active = (active - 1 + count) % count;
+    else if (e.key === "Enter" || e.key === "Tab") pick(list.children[active].textContent!);
+    else if (e.key === "Escape") setHidden(true);
+    else return; // any other key: let it type normally
+
+    e.preventDefault(); // stop the cursor moving or a newline being typed
+    highlight();
   });
 </script>
