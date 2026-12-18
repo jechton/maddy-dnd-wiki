@@ -441,14 +441,6 @@ details > ul {
       margin: 0.25rem 0;
     }
   }
-
-  & .deleted {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    margin: 0;
-    opacity: 0.6;
-  }
 }
 
 /* syntax colors behind the body box (see paint() in Editor.astro) */

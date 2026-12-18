@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({ params }) => {
     .from(images)
     .where(eq(images.id, Number(params.id)));
 
-  if (!image || image.deleted_at) {
+  if (!image) {
     return new Response("No image found", { status: 404 });
   }
 

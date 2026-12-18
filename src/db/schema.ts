@@ -48,7 +48,6 @@ export const images = sqliteTable("images", {
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
   name: text(),
-  deleted_at: text(), // null = live, set to delete time when removed
 });
 
 // Who signed in (email from Cloudflare Access) and the name shown on their edits.

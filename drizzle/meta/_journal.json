@@ -71,6 +71,13 @@
       "when": 1797565637589,
       "tag": "0009_condemned_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797566856619,
+      "tag": "0010_overrated_spitfire",
+      "breakpoints": true
     }
   ]
 }

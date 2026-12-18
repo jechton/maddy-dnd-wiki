@@ -1,5 +1,5 @@
 ---
-import { desc, eq, sql, isNull } from "drizzle-orm";
+import { desc, eq, isNull } from "drizzle-orm";
 
 import { getDb, shownAuthor } from "@/db";
 import { images, pages, users } from "@/db/schema";
@@ -10,7 +10,6 @@ const results = await getDb()
     id: images.id,
     name: images.name,
     author: shownAuthor(images.author),
-    deleted_at: images.deleted_at,
   })
   .from(images)
   .leftJoin(users, eq(users.email, images.author_email))
@@ -26,8 +25,7 @@ const usedOn = (id: number) => livePages.filter((page) => page.body.includes(`/i
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   const id = Number(form.get("id"));
-  const deleted_at = form.get("action") === "delete" ? sql`CURRENT_TIMESTAMP` : null;
-  await getDb().update(images).set({ deleted_at }).where(eq(images.id, id));
+  await getDb().delete(images).where(eq(images.id, id)); // gone for good
   return Astro.redirect("/images");
 }
 ---
@@ -38,11 +36,7 @@ if (Astro.request.method === "POST") {
     {results.map((image) => (
       <li>
         <figure>
-          {image.deleted_at ? (
-            <p class="deleted">Deleted</p>
-          ) : (
-            <img src={`/img/${image.id}`} alt={image.name ?? ""} />
-          )}
+          <img src={`/img/${image.id}`} alt={image.name ?? ""} />
           <figcaption>
             <strong>{image.name ?? "Untitled"}</strong>
             <span>by {image.author}</span>
@@ -65,18 +59,11 @@ if (Astro.request.method === "POST") {
             )}
             <form method="POST">
               <input type="hidden" name="id" value={image.id} />
-              {image.deleted_at ? (
-                <button name="action" value="restore">
-                  Restore
-                </button>
-              ) : (
-                <details>
-                  <summary>Delete</summary>
-                  <button name="action" value="delete" class="danger">
-                    Yes, delete
-                  </button>
-                </details>
-              )}
+              <details>
+                <summary>Delete</summary>
+                <p>This can't be undone. Pages that use it will show a broken image.</p>
+                <button class="danger">Yes, delete</button>
+              </details>
             </form>
           </figcaption>
         </figure>
