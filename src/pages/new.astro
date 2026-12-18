@@ -7,6 +7,7 @@ import { getAnyPage, getDb } from "@/db";
 import { pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { notify } from "@/lib/notice";
 import { isUsableSlug, slugify } from "@/lib/slug";
 
 const db = getDb();
@@ -38,6 +39,7 @@ if (Astro.request.method === "POST") {
         : db.insert(pages).values({ title, slug, body }),
       db.insert(revisions).values({ slug, body, author, author_email }),
     ]);
+    notify(Astro.cookies, "Page created.");
     return Astro.redirect(`/${slug}`);
   }
   Astro.response.status = 400; // show the form again, with the error

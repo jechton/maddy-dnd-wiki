@@ -9,6 +9,7 @@
   --surface-muted: light-dark(#f8f9fa, #22262b);
   --text: light-dark(#202122, #eaecf0);
   --border: light-dark(#a2a9b1, #54595d);
+  --field-border: light-dark(#72777d, #868c93); /* 3:1 or better, for the edges of inputs and buttons */
   --link: light-dark(#0645ad, #8ab4f8);
   --link-visited: light-dark(#0b0080, #c3a6ff);
   --link-missing: light-dark(#ba0000, #ff6b6b);
@@ -244,7 +245,7 @@ li details form {
 input,
 textarea {
   padding: 0.4rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   background: var(--surface-muted);
   color: var(--text);
   min-height: 2.75rem;
@@ -281,7 +282,7 @@ label {
 button {
   justify-self: start;
   padding: 0.4rem 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   background: var(--surface-muted);
   cursor: pointer;
   min-height: 2.75rem;
@@ -336,7 +337,7 @@ textarea.page-body {
     padding: 0.4rem 0.75rem;
     font-size: 0.875rem;
     background: var(--surface-muted);
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     border-radius: 0.4rem;
     cursor: pointer;
   }
@@ -455,7 +456,7 @@ details > ul {
     width: 100%;
     margin: 0;
     padding: 0.4rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     font: inherit;
     line-height: inherit;
     white-space: pre-wrap;
@@ -579,4 +580,35 @@ mark {
     margin: 0.25rem 0 0;
     font-size: 0.8rem;
   }
+}
+
+/*
+ * ── keyboard and feedback ───────────────────────────────────────────────
+*/
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* off screen until Tab reaches it, then it jumps past the sidebar */
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+/* "Saved." and friends, shown once after an action */
+.notice {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-border);
+  background: var(--surface-muted);
 }

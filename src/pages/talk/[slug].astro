@@ -6,6 +6,7 @@ import { comments } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
 import { renderMarkdown } from "@/lib/markdown";
+import { notify } from "@/lib/notice";
 
 const { slug } = Astro.params;
 
@@ -37,6 +38,7 @@ if (Astro.request.method === "POST") {
     await db
       .insert(comments)
       .values({ slug: page.slug, body, author, author_email, parent_id: parentId });
+    notify(Astro.cookies, "Comment posted.");
     return Astro.redirect(`/talk/${page.slug}`);
   }
   Astro.response.status = 400; // show the page again, with the error
@@ -62,6 +64,7 @@ walk(null, 0);
 
 <Base title={"Talk: " + page.title} page={page} tab="talk">
   <h1>Talk: {page.title}</h1>
+  {thread.length === 0 && <p>No comments yet. Start the conversation below.</p>}
   <ul class="thread">
     {thread.map((comment) => (
       <li style={`--depth: ${Math.min(comment.depth, 5)}`}>

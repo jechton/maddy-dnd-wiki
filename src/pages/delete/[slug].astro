@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { getDb, getPage } from "@/db";
 import { pages } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
+import { notify } from "@/lib/notice";
 
 const { slug } = Astro.params;
 
@@ -17,6 +18,7 @@ if (Astro.request.method === "POST") {
     .update(pages)
     .set({ deleted_at: sql`CURRENT_TIMESTAMP` })
     .where(eq(pages.slug, page.slug));
+  notify(Astro.cookies, "Page deleted. Its history is kept.");
   return Astro.redirect("/");
 }
 ---

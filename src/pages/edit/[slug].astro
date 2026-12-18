@@ -7,6 +7,7 @@ import { getAnyPage, getDb, getPage } from "@/db";
 import { comments, pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { notify } from "@/lib/notice";
 import { isUsableSlug, slugify } from "@/lib/slug";
 
 const { slug } = Astro.params;
@@ -63,6 +64,7 @@ if (Astro.request.method === "POST") {
         db.update(pages).set({ title, body }).where(eq(pages.slug, page.slug)),
       ]);
     }
+    notify(Astro.cookies, "Saved.");
     return Astro.redirect(`/${newSlug}`);
   }
   Astro.response.status = 400; // show the form again, with the error

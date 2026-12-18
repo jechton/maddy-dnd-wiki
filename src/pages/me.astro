@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
+import { notify } from "@/lib/notice";
 
 const db = getDb();
 const { email } = Astro.locals;
@@ -40,6 +41,7 @@ if (Astro.request.method === "POST") {
       .insert(users)
       .values({ email, name })
       .onConflictDoUpdate({ target: users.email, set: { name } });
+    notify(Astro.cookies, "Name saved.");
     return Astro.redirect(next);
   }
   Astro.response.status = 400;

@@ -4,6 +4,7 @@ import { desc, eq, isNull } from "drizzle-orm";
 import { getDb, shownAuthor } from "@/db";
 import { images, pages, users } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
+import { notify } from "@/lib/notice";
 
 const results = await getDb()
   .select({
@@ -26,12 +27,14 @@ if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   const id = Number(form.get("id"));
   await getDb().delete(images).where(eq(images.id, id)); // gone for good
+  notify(Astro.cookies, "Image deleted.");
   return Astro.redirect("/images");
 }
 ---
 
 <Base title="Images">
   <h1>Images</h1>
+  {results.length === 0 && <p>No images yet. Add one from the editor when you write a page.</p>}
   <ul class="gallery">
     {results.map((image) => (
       <li>

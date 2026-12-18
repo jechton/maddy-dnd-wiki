@@ -17,6 +17,10 @@ interface Props {
 }
 
 const { title, page, tab } = Astro.props;
+
+// A one-time message left by the last action (see lib/notice.ts)
+const notice = Astro.cookies.get("notice")?.value;
+if (notice) Astro.cookies.delete("notice", { path: "/" });
 ---
 
 <!doctype html>
@@ -47,6 +51,9 @@ const { title, page, tab } = Astro.props;
     </script>
   </head>
   <body>
+    <a class="skip" href="#content">
+      Skip to content
+    </a>
     <aside>
       <nav>
         <ul>
@@ -76,7 +83,12 @@ const { title, page, tab } = Astro.props;
         Theme
       </button>
     </aside>
-    <main>
+    <main id="content">
+      {notice && (
+        <p class="notice" role="status">
+          {notice}
+        </p>
+      )}
       {page && (
         <nav class="tabs">
           <ul>
@@ -95,5 +107,23 @@ const { title, page, tab } = Astro.props;
       )}
       <slot />
     </main>
+
+    <script>
+      // Stop a double click from posting twice. Disabled a moment later, so the clicked
+      // button's own name and value still go with the form.
+      document.addEventListener("submit", (event) => {
+        const form = event.target as HTMLFormElement;
+        setTimeout(() => form.querySelectorAll("button").forEach((b) => (b.disabled = true)));
+      });
+
+      // The Back button can bring back a page with its buttons still disabled.
+      addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+          document
+            .querySelectorAll("button:disabled")
+            .forEach((b) => ((b as HTMLButtonElement).disabled = false));
+        }
+      });
+    </script>
   </body>
 </html>

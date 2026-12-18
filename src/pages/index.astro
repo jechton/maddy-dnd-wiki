@@ -7,6 +7,11 @@ const results = await listPages();
 
 <Base title="All pages">
   <h1>All pages</h1>
+  {results.length === 0 && (
+    <p>
+      No pages yet. <a href="/new">Create the first one</a>.
+    </p>
+  )}
   <ul>
     {results.map((page) => (
       <li>
