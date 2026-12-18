@@ -260,6 +260,7 @@ label {
     padding: 0 0.3rem;
     font-size: 0.75rem;
     background: var(--surface); /* hides the line behind the text */
+    z-index: 1; /* above the body box, which is positioned and comes later */
   }
 
   & input,
@@ -440,4 +441,61 @@ details > ul {
     margin: 0;
     opacity: 0.6;
   }
+}
+
+/* syntax colors behind the body box (see paint() in Editor.astro) */
+.body-box {
+  position: relative;
+  background: var(--surface-muted);
+
+  & textarea,
+  & .highlight {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    font: inherit;
+    line-height: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    scrollbar-gutter: stable; /* same text width with or without a scrollbar */
+  }
+
+  & .highlight {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none; /* clicks go to the textarea */
+    color: var(--text);
+  }
+
+  &.live {
+    & .highlight {
+      display: block;
+    }
+    & textarea {
+      position: relative;
+      background: transparent;
+      color: transparent; /* the colored copy shows through */
+      caret-color: var(--text);
+    }
+  }
+}
+
+.md-bold,
+.md-italic {
+  color: light-dark(#0b6e4f, #6fd1a8);
+}
+.md-heading {
+  color: light-dark(#8a4b00, #f0b66b);
+}
+.md-wiki,
+.md-link {
+  color: var(--link);
+}
+.md-list {
+  color: light-dark(#7a52b3, #b79af0);
 }
