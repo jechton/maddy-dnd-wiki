@@ -310,6 +310,49 @@ textarea.page-body {
   }
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  & button,
+  & .heading-menu {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+
+  & .heading-menu {
+    position: relative;
+
+    &:hover {
+      border-color: var(--text);
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--link);
+    }
+  }
+
+  & select {
+    position: absolute;
+    inset: 0; /* cover the fake button */
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  & option {
+    color: var(--text);
+    background: var(--surface);
+  }
+}
+
 .error {
   color: var(--error);
   border: 1px solid var(--error);

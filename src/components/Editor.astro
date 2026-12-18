@@ -6,7 +6,37 @@ interface Props {
 }
 
 const { value } = Astro.props;
+
+const tools = [
+  ["Bold", "**", "**"],
+  ["Italic", "*", "*"],
+  ["Link", "[", "](url)"],
+  ["Wiki link", "[[", "]]"],
+  ["List", "- ", ""],
+];
 ---
+
+<div class="toolbar">
+  {tools.map(([label, before, after]) => (
+    <button type="button" data-before={before} data-after={after}>
+      {label}
+    </button>
+  ))}
+  <span class="heading-menu">
+    Heading ▾
+    <select class="heading-select" aria-label="Heading">
+      <option value="" selected disabled hidden>
+        Heading
+      </option>
+      <option value="">Plain text</option>
+      <option value="## ">Heading 2 (biggest)</option>
+      <option value="### ">Heading 3</option>
+      <option value="#### ">Heading 4</option>
+      <option value="##### ">Heading 5</option>
+      <option value="###### ">Heading 6 (smallest)</option>
+    </select>
+  </span>
+</div>
 
 <label>
   <span>Body</span>
@@ -25,7 +55,7 @@ const { value } = Astro.props;
       Italic: <code>*text*</code>
     </li>
     <li>
-      Heading: <code>## text</code>
+      Headings: <code>## Biggest</code> to <code>###### Smallest</code>
     </li>
     <li>
       List: <code>- text</code>
@@ -58,6 +88,62 @@ const { value } = Astro.props;
   const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
   const preview = document.querySelector<HTMLDivElement>(".preview")!;
   let timer: number;
+
+  // editing toolbar
+  const headingSelect = document.querySelector("select")!;
+
+  headingSelect.addEventListener("change", () => {
+    const at = textarea.selectionStart;
+    const lineStart = at === 0 ? 0 : textarea.value.lastIndexOf("\n", at - 1) + 1;
+    const marks = textarea.value.slice(lineStart).match(/^#* ?/)![0];
+    const chosen = headingSelect.value;
+
+    textarea.focus();
+    textarea.setSelectionRange(lineStart, lineStart + marks.length);
+    if (chosen) document.execCommand("insertText", false, chosen);
+    else if (marks) document.execCommand("delete");
+
+    headingSelect.selectedIndex = 0; // show "Heading" again
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".toolbar button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const before = button.dataset.before!;
+      const after = button.dataset.after!;
+      let start = textarea.selectionStart;
+      let end = textarea.selectionEnd;
+      let insert: string;
+
+      if (!after) {
+        // List: works on the whole line
+        start = start === 0 ? 0 : textarea.value.lastIndexOf("\n", start - 1) + 1;
+        const has = textarea.value.startsWith(before, start);
+        end = has ? start + before.length : start;
+        insert = has ? "" : before;
+      } else {
+        const selected = textarea.value.slice(start, end);
+        // don't let Italic eat half of Bold's **
+        const isBold = before === "*" && textarea.value.slice(start - 2, start) === "**";
+        const wrapped =
+          !isBold &&
+          textarea.value.slice(start - before.length, start) === before &&
+          textarea.value.slice(end, end + after.length) === after;
+
+        if (wrapped) {
+          start -= before.length;
+          end += after.length;
+          insert = selected;
+        } else {
+          insert = before + selected + after;
+        }
+      }
+
+      textarea.focus();
+      textarea.setSelectionRange(start, end);
+      if (insert) document.execCommand("insertText", false, insert);
+      else document.execCommand("delete");
+    });
+  });
 
   // markdown preview handling
   textarea.addEventListener("input", () => {
