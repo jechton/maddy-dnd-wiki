@@ -119,7 +119,6 @@ const tools = [
   const textarea = document.querySelector<HTMLTextAreaElement>(".page-body")!;
   const imageInput = document.querySelector<HTMLInputElement>(".image-input")!;
   const imageName = document.querySelector<HTMLInputElement>(".image-name")!;
-  const author = document.querySelector<HTMLInputElement>('input[name="author"]')!;
   const preview = document.querySelector<HTMLDivElement>(".preview")!;
   let timer: number;
 
@@ -269,7 +268,6 @@ const tools = [
 
     const form = new FormData();
     form.append("image", await shrink(file));
-    form.append("author", author.value);
     form.append("name", imageName.value);
 
     const response = await fetch("/upload", { method: "POST", body: form });

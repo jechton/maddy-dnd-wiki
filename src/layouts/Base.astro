@@ -67,6 +67,11 @@ const { title, page, tab } = Astro.props;
           <input type="search" name="q" required />
         </label>
       </form>
+      {Astro.locals.name && (
+        <p>
+          Signed in as <a href="/me">{Astro.locals.name}</a>
+        </p>
+      )}
       <button type="button" data-theme-toggle>
         Theme
       </button>

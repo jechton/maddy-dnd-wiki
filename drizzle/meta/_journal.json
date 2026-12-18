@@ -57,6 +57,13 @@
       "when": 1797545555176,
       "tag": "0007_young_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797565248778,
+      "tag": "0008_tricky_violations",
+      "breakpoints": true
     }
   ]
 }

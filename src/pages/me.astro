@@ -1,0 +1,61 @@
+---
+import { sql } from "drizzle-orm";
+
+import FormError from "@/components/FormError.astro";
+import { getDb } from "@/db";
+import { users } from "@/db/schema";
+import Base from "@/layouts/Base.astro";
+import { text } from "@/lib/form";
+
+const db = getDb();
+const { email } = Astro.locals;
+
+// Only send people back to a path on this site ("//host" and "/\host" would leave it).
+const wanted = Astro.url.searchParams.get("next") ?? "/";
+const next =
+  wanted.startsWith("/") && !wanted.startsWith("//") && !wanted.startsWith("/\\") ? wanted : "/";
+
+let name = Astro.locals.name;
+let error = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  name = text(form, "name");
+
+  // Names are unique, ignoring case, so two people can't look alike on a page.
+  const taken = name
+    ? await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.name}) = ${name.toLowerCase()} and ${users.email} != ${email}`)
+        .get()
+    : null;
+
+  if (!name) error = "Enter a name.";
+  else if (name.length > 50) error = "That name is too long.";
+  else if (taken) error = "Someone already uses that name. Pick a different one.";
+
+  if (!error) {
+    await db
+      .insert(users)
+      .values({ email, name })
+      .onConflictDoUpdate({ target: users.email, set: { name } });
+    return Astro.redirect(next);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<Base title="Your name">
+  <h1>Your name</h1>
+  <p>This is the name shown on your edits, comments and uploads. Signed in as {email}.</p>
+  {error && <FormError message={error} />}
+  <form method="POST">
+    <label>
+      <span>Name</span>
+      <input name="name" value={name} maxlength="50" required />
+    </label>
+    <button>Save</button>
+  </form>
+  <p>Changing it doesn't rename what you already wrote.</p>
+</Base>

@@ -18,19 +18,18 @@ const db = getDb();
 
 // What the form shows. On a failed POST these hold what the visitor typed.
 let body = "";
-let author = "";
+const author = Astro.locals.name; // from the sign-in, never from the form
 let error = "";
 let parentId: number | null = null; // the comment being replied to, if any
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   body = text(form, "body");
-  author = text(form, "author");
   const rawParent = text(form, "parent_id");
   parentId = rawParent === "" ? null : Number(rawParent);
   const parent = parentId === null ? null : await getComment(parentId);
 
-  if (!body || !author) error = "Comment and name are both required.";
+  if (!body) error = "Write a comment first.";
   else if (parentId !== null && parent?.slug !== page.slug)
     error = "That comment can't be replied to.";
 
@@ -81,10 +80,6 @@ walk(null, 0);
                 required
               >{comment.id === parentId ? body : ""}</textarea>
             </label>
-            <label>
-              <span>Your name</span>
-              <input name="author" value={comment.id === parentId ? author : ""} required />
-            </label>
             <button>Reply</button>
           </form>
         </details>
@@ -98,10 +93,6 @@ walk(null, 0);
       <span>Comment</span>
       <textarea name="body" rows="4" required>{parentId === null ? body : ""}</textarea>
     </label>
-    <label>
-      <span>Your name</span>{" "}
-      <input name="author" value={parentId === null ? author : ""} required />
-    </label>{" "}
     <button>Post</button>
   </form>
 </Base>

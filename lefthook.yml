@@ -8,3 +8,5 @@ pre-commit:
       run: pnpm knip
     - name: astro check
       run: pnpm astro check
+    - name: test
+      run: node --test "src/**/*.test.ts"

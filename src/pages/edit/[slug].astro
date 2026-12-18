@@ -20,22 +20,21 @@ const db = getDb();
 // What the form shows. On a failed POST these hold what the visitor typed.
 let title = page.title;
 let body = page.body;
-let author = "";
+const author = Astro.locals.name; // from the sign-in, never from the form
 let error = "";
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   title = text(form, "title");
   body = text(form, "body");
-  author = text(form, "author");
 
   // A new slug means the page moves; the old address becomes a redirect.
   const newSlug = slugify(title);
   const moved = newSlug !== page.slug;
   const taken = moved ? await getAnyPage(newSlug) : null;
 
-  if (!title || !body || !author) {
-    error = "Title, text and name are all required.";
+  if (!title || !body) {
+    error = "Title and text are both required.";
   } else if (!isUsableSlug(newSlug)) {
     error = "That title can't be used. Pick a different one.";
   } else if (taken) {
@@ -77,10 +76,6 @@ if (Astro.request.method === "POST") {
     <label>
       <span>Title</span>
       <input name="title" type="text" value={title} required />
-    </label>
-    <label>
-      <span>Your name</span>
-      <input name="author" value={author} required />
     </label>
     <Editor value={body} />
     <button>Save</button>

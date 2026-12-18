@@ -45,3 +45,9 @@ export const images = sqliteTable("images", {
   name: text(),
   deleted_at: text(), // null = live, set to delete time when removed
 });
+
+// Who signed in (email from Cloudflare Access) and the name shown on their edits.
+export const users = sqliteTable("users", {
+  email: text().primaryKey(), // normalized, see lib/email.ts
+  name: text().notNull().unique(),
+});

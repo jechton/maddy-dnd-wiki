@@ -9,17 +9,15 @@ import { text } from "@/lib/form";
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 const MAX_BYTES = 1_000_000;
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   const form = await request.formData();
   const file = form.get("image");
-  const author = text(form, "author");
+  const author = locals.name; // from the sign-in, never from the form
   const name = text(form, "name")
     .replace(/[\[\]|]/g, "")
     .slice(0, 100);
 
-  if (!author) {
-    return new Response("Enter your name first", { status: 400 });
-  } else if (!(file instanceof File)) {
+  if (!(file instanceof File)) {
     return new Response("Not a valid file", { status: 400 });
   } else if (!IMAGE_TYPES.includes(file.type)) {
     return new Response(
