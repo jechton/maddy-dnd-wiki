@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, desc, asc, ne, or, sql, getTableColumns } fro
 import { drizzle } from "drizzle-orm/d1";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 
-import { comments, pages, pageViewers, redirects, revisions, users } from "./schema";
+import { comments, images, pages, pageViewers, redirects, revisions, users } from "./schema";
 
 export function getDb() {
   return drizzle(env.DB);
@@ -122,6 +122,23 @@ export async function searchPages(q: string, email: string) {
     )
     .all();
 }
+
+// An image can be seen by whoever uploaded it, and by anyone who can see a page that uses it.
+// An image no page uses yet is its uploader's alone. Old images with no uploader on record
+// stay open to everyone until a page they can't see uses them.
+// One condition for a whole query, so the gallery and a single image both cost one query.
+// GLOB is SQLite's exact match; the pattern is the same rule as usesImage in lib/image-use.ts.
+const pageUsesImage = sql`(${pages.body} glob '*/img/' || ${images.id} || '[^0-9]*' or ${pages.body} glob '*/img/' || ${images.id})`;
+
+export const imageVisibleTo = (email: string) =>
+  or(
+    eq(images.author_email, email),
+    sql`exists (select 1 from ${pages} where ${live} and ${visibleTo(email)} and ${pageUsesImage})`,
+    and(
+      isNull(images.author_email),
+      sql`not exists (select 1 from ${pages} where ${live} and ${pageUsesImage})`,
+    ),
+  )!;
 
 // Where an old page address now points, if the page was renamed.
 export async function getRedirect(slug: string | undefined) {

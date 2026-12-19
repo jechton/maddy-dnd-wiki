@@ -1,11 +1,14 @@
 ---
 import { desc, eq } from "drizzle-orm";
 
-import { getDb, listPages, shownAuthor } from "@/db";
+import { getDb, imageVisibleTo, listPages, shownAuthor } from "@/db";
 import { images, users } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
+import { usesImage } from "@/lib/image-use";
 import { notify } from "@/lib/notice";
 
+// only images this person can see
+const { email } = Astro.locals;
 const results = await getDb()
   .select({
     id: images.id,
@@ -14,18 +17,22 @@ const results = await getDb()
   })
   .from(images)
   .leftJoin(users, eq(users.email, images.author_email))
+  .where(imageVisibleTo(email))
   .orderBy(desc(images.id));
 
 // only pages this person can see, so a hidden page's title doesn't show up here
 const livePages = await listPages(Astro.locals.email);
 
-const usedOn = (id: number) => livePages.filter((page) => page.body.includes(`/img/${id}`));
+const usedOn = (id: number) => livePages.filter((page) => usesImage(page.body, id));
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   const id = Number(form.get("id"));
-  await getDb().delete(images).where(eq(images.id, id)); // gone for good
-  notify(Astro.cookies, "Image deleted.");
+  // Anyone who can see an image can delete it. One only its uploader can see is theirs alone.
+  if (results.some((image) => image.id === id)) {
+    await getDb().delete(images).where(eq(images.id, id)); // gone for good
+    notify(Astro.cookies, "Image deleted.");
+  }
   return Astro.redirect("/images");
 }
 ---
