@@ -115,15 +115,15 @@ const tools = [
       Quote: <code>&gt; text</code>
     </li>
     <li>
-      Infobox (a facts box on the right): click the Infobox button, then fill in the lines. Add one
-      <code>Name: value</code> line per fact. A picture line looks like
-      <code>image: /img/12</code>. Empty lines are left out.
+      Infobox (a facts box on the right): click the Infobox button, then fill in the lines. Add one{" "}
+      <code>Name: value</code> line per fact. A picture line looks like <code>image: /img/12</code>.
+      Empty lines are left out.
     </li>
     <li>
       Callout (a colored box): pick a type from the Callout menu, or write a quote whose first line
-      is <code>&gt; [!TYPE]</code>. Text after the type becomes the title. Add <code>-</code>
-      after the type (<code>&gt; [!NOTE]- Title</code>) for a box that starts closed, or
-      <code>+</code> for one that can be closed but starts open. Types:{" "}
+      is <code>&gt; [!TYPE]</code>. Text after the type becomes the title. Add <code>-</code> after
+      the type (<code>&gt; [!NOTE]- Title</code>) for a box that starts closed, or <code>+</code>{" "}
+      for one that can be closed but starts open. Types:{" "}
       {calloutTypes.map((type, i) => (
         <>
           {i > 0 && ", "}
