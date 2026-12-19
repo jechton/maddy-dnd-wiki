@@ -707,3 +707,40 @@ mark {
   }
 }
 
+/* footnotes from markdown-it-footnote: [^1] in the text, [^1]: ... at the end */
+.footnotes {
+  font-size: 0.9rem;
+
+  & .footnote-backref {
+    text-decoration: none;
+  }
+}
+
+.footnotes-sep {
+  margin-top: 2rem;
+}
+
+/* keep the jumped-to note visible */
+.footnote-item:target {
+  background: light-dark(#fff3a3, #5c5200);
+}
+
+/* hover preview of a footnote, filled in by the script in layouts/Base.astro */
+.footnote-tip {
+  position: absolute;
+  z-index: 10;
+  max-width: min(22rem, calc(100vw - 1rem));
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--field-border);
+  background: var(--surface);
+  box-shadow: 0 2px 8px light-dark(#0003, #0008);
+  font-size: 0.9rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & p {
+    margin: 0;
+  }
+}

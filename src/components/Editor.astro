@@ -68,6 +68,9 @@ const tools = [
       ))}
     </select>
   </span>
+  <button type="button" class="footnote-button">
+    Footnote
+  </button>
 </div>
 
 <label>
@@ -124,6 +127,11 @@ const tools = [
         </>
       ))}
       .
+    </li>
+    <li>
+      Footnotes: click the Footnote button, or put <code>[^1]</code> in the text, then{" "}
+      <code>[^1]: The note.</code> on its own line anywhere below. Notes are listed at the bottom of
+      the page.
     </li>
     <li>
       Images: <code>![alt text|optional width](/img/id)</code>
@@ -213,6 +221,25 @@ const tools = [
     // put the cursor after "title: ", ready to type
     const cursor = at + lead.length + opening.length;
     textarea.setSelectionRange(cursor, cursor);
+  });
+
+  // A footnote: the next free [^n] goes at the cursor, and its note line goes at the very end,
+  // with the cursor left there ready to type it.
+  document.querySelector(".footnote-button")!.addEventListener("click", () => {
+    const at = textarea.selectionEnd;
+    const used = [...textarea.value.matchAll(/\[\^(\d+)\]/g)].map((m) => Number(m[1]));
+    const n = Math.max(0, ...used) + 1;
+    const text = textarea.value;
+    const gap = !text || text.endsWith("\n\n") ? "" : text.endsWith("\n") ? "\n" : "\n\n";
+
+    textarea.focus();
+    textarea.setSelectionRange(text.length, text.length);
+    insert(`${gap}[^${n}]: `);
+    textarea.setSelectionRange(at, at);
+    insert(`[^${n}]`);
+
+    const end = textarea.value.length;
+    textarea.setSelectionRange(end, end);
   });
 
   // A callout of the chosen type, with the cursor on the body line ready to type.

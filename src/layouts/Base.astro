@@ -116,6 +116,61 @@ if (notice) Astro.cookies.delete("notice", { path: "/" });
         setTimeout(() => form.querySelectorAll("button").forEach((b) => (b.disabled = true)));
       });
 
+      // Footnote previews: hovering or focusing a [1] link shows that note's text beside it.
+      // Delegated from the document, so it also works on the editor's live preview.
+      const tip = document.createElement("div");
+      tip.className = "footnote-tip";
+      tip.hidden = true;
+      document.body.appendChild(tip);
+
+      let hideTimer: ReturnType<typeof setTimeout> | undefined;
+      const hideSoon = () => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => (tip.hidden = true), 150); // time to move the mouse onto the tip
+      };
+
+      const showNote = (link: HTMLAnchorElement) => {
+        const note = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (!note) return;
+        clearTimeout(hideTimer);
+
+        // the note's own rendered content, minus the "back to text" arrows
+        const copy = note.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll(".footnote-backref").forEach((arrow) => arrow.remove());
+        tip.replaceChildren(...copy.childNodes);
+
+        // below the link, or above it when there's no room; kept inside the window sideways
+        tip.hidden = false;
+        const at = link.getBoundingClientRect();
+        const left = Math.min(at.left, innerWidth - tip.offsetWidth - 8);
+        const below = at.bottom + tip.offsetHeight + 8 < innerHeight;
+        tip.style.left = `${Math.max(8, left) + scrollX}px`;
+        tip.style.top = `${(below ? at.bottom + 4 : at.top - tip.offsetHeight - 4) + scrollY}px`;
+      };
+
+      const refLink = (target: EventTarget | null) =>
+        (target as Element | null)?.closest<HTMLAnchorElement>(".footnote-ref a") ?? null;
+
+      document.addEventListener("mouseover", (event) => {
+        const link = refLink(event.target);
+        if (link) showNote(link);
+      });
+      document.addEventListener("focusin", (event) => {
+        const link = refLink(event.target);
+        if (link) showNote(link);
+      });
+      document.addEventListener("mouseout", (event) => {
+        if (refLink(event.target)) hideSoon();
+      });
+      document.addEventListener("focusout", (event) => {
+        if (refLink(event.target)) hideSoon();
+      });
+      tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+      tip.addEventListener("mouseleave", hideSoon);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") tip.hidden = true;
+      });
+
       // The Back button can bring back a page with its buttons still disabled.
       addEventListener("pageshow", (event) => {
         if (event.persisted) {
