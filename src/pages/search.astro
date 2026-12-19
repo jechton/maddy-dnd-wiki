@@ -4,7 +4,7 @@ import Base from "@/layouts/Base.astro";
 import { snippet } from "@/lib/snippet";
 
 const q = (Astro.url.searchParams.get("q") ?? "").trim();
-const results = q ? await searchPages(q) : [];
+const results = q ? await searchPages(q, Astro.locals.email) : [];
 ---
 
 <Base title={q ? `Search: ${q}` : "Search"}>

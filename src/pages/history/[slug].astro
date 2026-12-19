@@ -5,7 +5,7 @@ import { getPage, getRevisions } from "@/db";
 import Base from "@/layouts/Base.astro";
 
 const { slug } = Astro.params;
-const page = await getPage(slug);
+const page = await getPage(slug, Astro.locals.email);
 
 if (!page) return Astro.rewrite("/404");
 

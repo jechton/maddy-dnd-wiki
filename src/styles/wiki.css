@@ -9,7 +9,10 @@
   --surface-muted: light-dark(#f8f9fa, #22262b);
   --text: light-dark(#202122, #eaecf0);
   --border: light-dark(#a2a9b1, #54595d);
-  --field-border: light-dark(#72777d, #868c93); /* 3:1 or better, for the edges of inputs and buttons */
+  --field-border: light-dark(
+    #72777d,
+    #868c93
+  ); /* 3:1 or better, for the edges of inputs and buttons */
   --link: light-dark(#0645ad, #8ab4f8);
   --link-visited: light-dark(#0b0080, #c3a6ff);
   --link-missing: light-dark(#ba0000, #ff6b6b);
@@ -758,5 +761,18 @@ blockquote {
 
   & p {
     margin: 0;
+  }
+}
+
+/* radio and checkbox rows, like the "who can see this page" choices */
+label.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+
+  & input {
+    width: auto;
+    min-height: 0;
   }
 }

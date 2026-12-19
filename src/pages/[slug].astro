@@ -4,17 +4,19 @@ import Base from "@/layouts/Base.astro";
 import { renderMarkdown } from "@/lib/markdown";
 
 const { slug } = Astro.params;
-const page = await getPage(slug);
+const { email } = Astro.locals;
+const page = await getPage(slug, email);
 
 if (!page) {
-  // A renamed page leaves a redirect from its old address.
+  // A renamed page leaves a redirect from its old address. Not followed to a page they can't see.
   const moved = await getRedirect(slug);
-  if (moved) return Astro.redirect(`/${moved.to_slug}`, 302);
+  if (moved && (await getPage(moved.to_slug, email)))
+    return Astro.redirect(`/${moved.to_slug}`, 302);
   return Astro.rewrite("/404");
 }
 ---
 
 <Base title={page.title} page={page} tab="article">
   <h1>{page.title}</h1>
-  <div set:html={renderMarkdown(page.body, await getSlugs())} />
+  <div set:html={renderMarkdown(page.body, await getSlugs(email))} />
 </Base>

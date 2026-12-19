@@ -1,8 +1,8 @@
 ---
-import { desc, eq, isNull } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
-import { getDb, shownAuthor } from "@/db";
-import { images, pages, users } from "@/db/schema";
+import { getDb, listPages, shownAuthor } from "@/db";
+import { images, users } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { notify } from "@/lib/notice";
 
@@ -16,10 +16,8 @@ const results = await getDb()
   .leftJoin(users, eq(users.email, images.author_email))
   .orderBy(desc(images.id));
 
-const livePages = await getDb()
-  .select({ slug: pages.slug, title: pages.title, body: pages.body })
-  .from(pages)
-  .where(isNull(pages.deleted_at));
+// only pages this person can see, so a hidden page's title doesn't show up here
+const livePages = await listPages(Astro.locals.email);
 
 const usedOn = (id: number) => livePages.filter((page) => page.body.includes(`/img/${id}`));
 

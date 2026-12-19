@@ -1,0 +1,33 @@
+---
+// "Who can see this page": shown to the page's owner on the new and edit forms.
+interface Props {
+  hidden: boolean;
+  viewers: string[]; // names already picked
+  others: string[]; // everyone else who has signed in
+}
+
+const { hidden, viewers, others } = Astro.props;
+---
+
+<fieldset class="visibility">
+  <legend>Who can see this page</legend>
+  <label class="choice">
+    <input type="radio" name="visibility" value="everyone" checked={!hidden} />
+    Everyone
+  </label>
+  <label class="choice">
+    <input type="radio" name="visibility" value="hidden" checked={hidden} />
+    Only me and the people I pick
+  </label>
+  {others.length > 0 && (
+    <fieldset>
+      <legend>People who can see and edit it</legend>
+      {others.map((name) => (
+        <label class="choice">
+          <input type="checkbox" name="viewer" value={name} checked={viewers.includes(name)} />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+  )}
+</fieldset>

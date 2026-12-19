@@ -1,12 +1,26 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const pages = sqliteTable("pages", {
   slug: text().primaryKey(),
   title: text().notNull(),
   body: text().notNull(),
   deleted_at: text(), // null = live, set to delete time when removed
+  // A hidden page is seen only by its owner and the people in page_viewers. Pages made before
+  // this existed have no owner and are never hidden.
+  hidden: integer({ mode: "boolean" }).notNull().default(false),
+  owner_email: text(),
 });
+
+// Who the owner picked to see a hidden page. They can also edit it.
+export const pageViewers = sqliteTable(
+  "page_viewers",
+  {
+    slug: text().notNull(),
+    email: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.slug, table.email] })],
+);
 
 export const revisions = sqliteTable("revisions", {
   id: integer().primaryKey(),

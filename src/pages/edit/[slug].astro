@@ -3,8 +3,17 @@ import { eq } from "drizzle-orm";
 
 import Editor from "@/components/Editor.astro";
 import FormError from "@/components/FormError.astro";
-import { getAnyPage, getDb, getPage } from "@/db";
-import { comments, pages, redirects, revisions } from "@/db/schema";
+import Visibility from "@/components/Visibility.astro";
+import {
+  getAnyPage,
+  getDb,
+  getOtherNames,
+  getPage,
+  getViewerNames,
+  isOwner,
+  viewerStatements,
+} from "@/db";
+import { comments, pages, pageViewers, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
 import { notify } from "@/lib/notice";
@@ -12,7 +21,7 @@ import { isUsableSlug, slugify } from "@/lib/slug";
 
 const { slug } = Astro.params;
 
-const page = await getPage(slug);
+const page = await getPage(slug, Astro.locals.email);
 
 if (!page) return Astro.rewrite("/404");
 
@@ -24,10 +33,25 @@ let body = page.body;
 const { name: author, email: author_email } = Astro.locals; // from the sign-in, never from the form
 let error = "";
 
+// The owner decides who sees a hidden page and what it's called. People they picked can edit
+// its text. A page from before hiding existed has no owner: whoever hides it first becomes it.
+const owner = isOwner(page, author_email);
+const canShare = owner || page.owner_email === null;
+let hidden = page.hidden;
+let viewers = canShare ? await getViewerNames(page.slug) : [];
+const others = canShare ? await getOtherNames(author_email) : [];
+
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   title = text(form, "title");
   body = text(form, "body");
+  if (page.hidden && !owner) title = page.title;
+  // The Restore button on the history page sends no visibility choice, so leave it alone then.
+  const sharingSent = canShare && form.has("visibility");
+  if (sharingSent) {
+    hidden = form.get("visibility") === "hidden";
+    viewers = form.getAll("viewer").filter((name) => typeof name === "string");
+  }
 
   // A new slug means the page moves; the old address becomes a redirect.
   const newSlug = slugify(title);
@@ -45,10 +69,17 @@ if (Astro.request.method === "POST") {
   }
 
   if (!error) {
+    const newOwner = page.owner_email ?? (hidden ? author_email : null);
+    const sharing = sharingSent
+      ? await viewerStatements(newSlug, hidden ? viewers : [], author_email)
+      : [];
     if (moved) {
       // One batch = all or nothing, so a page can't end up half moved.
       await db.batch([
-        db.update(pages).set({ slug: newSlug, title, body }).where(eq(pages.slug, page.slug)),
+        db
+          .update(pages)
+          .set({ slug: newSlug, title, body, hidden, owner_email: newOwner })
+          .where(eq(pages.slug, page.slug)),
         db.update(revisions).set({ slug: newSlug }).where(eq(revisions.slug, page.slug)),
         db.update(comments).set({ slug: newSlug }).where(eq(comments.slug, page.slug)),
         // Older redirects that pointed at the old name follow the page.
@@ -57,11 +88,18 @@ if (Astro.request.method === "POST") {
         db.delete(redirects).where(eq(redirects.from_slug, newSlug)),
         db.insert(redirects).values({ from_slug: page.slug, to_slug: newSlug }),
         db.insert(revisions).values({ slug: newSlug, body, author, author_email }),
+        // The list of viewers moves with the page. A new list, if sent, then replaces it.
+        db.update(pageViewers).set({ slug: newSlug }).where(eq(pageViewers.slug, page.slug)),
+        ...sharing,
       ]);
     } else {
       await db.batch([
         db.insert(revisions).values({ slug: page.slug, body, author, author_email }),
-        db.update(pages).set({ title, body }).where(eq(pages.slug, page.slug)),
+        db
+          .update(pages)
+          .set({ title, body, hidden, owner_email: newOwner })
+          .where(eq(pages.slug, page.slug)),
+        ...sharing,
       ]);
     }
     notify(Astro.cookies, "Saved.");
@@ -77,9 +115,10 @@ if (Astro.request.method === "POST") {
   <form method="POST">
     <label>
       <span>Title</span>
-      <input name="title" type="text" value={title} required />
+      <input name="title" type="text" value={title} readonly={page.hidden && !owner} required />
     </label>
     <Editor value={body} />
+    {canShare && <Visibility hidden={hidden} viewers={viewers} others={others} />}
     <button>Save</button>
   </form>
 </Base>

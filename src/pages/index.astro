@@ -2,7 +2,7 @@
 import { listPages } from "@/db";
 import Base from "@/layouts/Base.astro";
 
-const results = await listPages();
+const results = await listPages(Astro.locals.email);
 ---
 
 <Base title="All pages">

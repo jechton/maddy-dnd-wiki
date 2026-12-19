@@ -10,10 +10,10 @@ import { notify } from "@/lib/notice";
 
 const { slug } = Astro.params;
 
-const page = await getPage(slug);
+const page = await getPage(slug, Astro.locals.email);
 if (!page) return Astro.rewrite("/404");
 
-const slugs = await getSlugs();
+const slugs = await getSlugs(Astro.locals.email);
 
 const db = getDb();
 

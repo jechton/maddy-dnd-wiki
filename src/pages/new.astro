@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 
 import Editor from "@/components/Editor.astro";
 import FormError from "@/components/FormError.astro";
-import { getAnyPage, getDb } from "@/db";
+import Visibility from "@/components/Visibility.astro";
+import { canSee, getAnyPage, getDb, getOtherNames, viewerStatements } from "@/db";
 import { pages, redirects, revisions } from "@/db/schema";
 import Base from "@/layouts/Base.astro";
 import { text } from "@/lib/form";
@@ -17,11 +18,16 @@ let title = Astro.url.searchParams.get("title") ?? "";
 let body = "";
 const { name: author, email: author_email } = Astro.locals; // from the sign-in, never from the form
 let error = "";
+let hidden = false;
+let viewers: string[] = [];
+const others = await getOtherNames(author_email);
 
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   title = text(form, "title");
   body = text(form, "body");
+  hidden = form.get("visibility") === "hidden";
+  viewers = form.getAll("viewer").filter((name) => typeof name === "string");
   const slug = slugify(title);
 
   const existing = await getAnyPage(slug);
@@ -30,16 +36,36 @@ if (Astro.request.method === "POST") {
   else if (!isUsableSlug(slug)) error = "That title can't be used. Pick a different one.";
   else if (existing && existing.deleted_at === null)
     error = "A page with that title already exists.";
+  // A deleted hidden page can only be brought back by someone who could see it.
+  else if (existing && !(await canSee(existing, author_email)))
+    error = "A page with that title already exists.";
+
+  // Bringing back a deleted page someone else owns leaves who can see it as the owner set it.
+  const keepSettings = !!existing?.owner_email && existing.owner_email !== author_email;
 
   if (!error) {
+    const sharing = keepSettings
+      ? []
+      : await viewerStatements(slug, hidden ? viewers : [], author_email);
     await db.batch([
       db.delete(redirects).where(eq(redirects.from_slug, slug)),
       existing
-        ? db.update(pages).set({ title, body, deleted_at: null }).where(eq(pages.slug, slug))
-        : db.insert(pages).values({ title, slug, body }),
+        ? db
+            .update(pages)
+            .set(
+              keepSettings
+                ? { title, body, deleted_at: null }
+                : { title, body, deleted_at: null, hidden, owner_email: author_email },
+            )
+            .where(eq(pages.slug, slug))
+        : db.insert(pages).values({ title, slug, body, hidden, owner_email: author_email }),
       db.insert(revisions).values({ slug, body, author, author_email }),
+      ...sharing,
     ]);
-    notify(Astro.cookies, "Page created.");
+    notify(
+      Astro.cookies,
+      keepSettings ? "Page restored. Its owner decides who can see it." : "Page created.",
+    );
     return Astro.redirect(`/${slug}`);
   }
   Astro.response.status = 400; // show the form again, with the error
@@ -55,6 +81,7 @@ if (Astro.request.method === "POST") {
       <input name="title" type="text" value={title} required />
     </label>
     <Editor value={body} />
+    <Visibility hidden={hidden} viewers={viewers} others={others} />
     <button>Create</button>
   </form>
 </Base>

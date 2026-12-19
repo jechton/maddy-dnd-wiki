@@ -1,8 +1,5 @@
 ---
-import { isNull } from "drizzle-orm";
-
-import { getDb } from "@/db";
-import { pages } from "@/db/schema";
+import { listPages } from "@/db";
 import { calloutTypes } from "@/lib/callout";
 import { IMAGE_TYPES } from "@/pages/upload";
 
@@ -12,12 +9,8 @@ interface Props {
 
 const { value } = Astro.props;
 
-const titles = (
-  await getDb()
-    .select({ title: pages.title, slug: pages.slug })
-    .from(pages)
-    .where(isNull(pages.deleted_at))
-).map((p) => p.title);
+// only titles this person can see, so a hidden page's title isn't suggested to anyone else
+const titles = (await listPages(Astro.locals.email)).map((p) => p.title);
 
 const tools = [
   ["Bold", "**", "**", "b"],
