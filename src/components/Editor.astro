@@ -240,7 +240,9 @@ const tools = [
   });
 
   // A callout of the chosen type, with the cursor on the body line ready to type.
-  const calloutSelect = document.querySelectorAll("select")[1]; // the second menu, after Heading
+  const calloutSelect = [...document.querySelectorAll("select")].find((menu) =>
+    menu.classList.contains("callout-select"),
+  )!;
 
   calloutSelect.addEventListener("change", () => {
     const at = textarea.selectionStart;
@@ -280,8 +282,22 @@ const tools = [
       let end = textarea.selectionEnd;
       let text: string;
 
-      if (!after) {
-        // List: works on the whole line
+      if (!after && start !== end) {
+        // List and Quote with text selected: every line the selection touches. If they all
+        // have the mark already, take it off. Blank lines in between are left alone.
+        const value = textarea.value;
+        start = start === 0 ? 0 : value.lastIndexOf("\n", start - 1) + 1;
+        const last = value[end - 1] === "\n" ? end - 1 : end; // a selection ending after a newline
+        const lineEnd = value.indexOf("\n", last);
+        end = lineEnd === -1 ? value.length : lineEnd;
+
+        const lines = value.slice(start, end).split("\n");
+        const marked = lines.every((line) => !line || line.startsWith(before));
+        text = lines
+          .map((line) => (!line ? line : marked ? line.slice(before.length) : before + line))
+          .join("\n");
+      } else if (!after) {
+        // List or Quote with just a cursor: works on the whole line
         start = start === 0 ? 0 : textarea.value.lastIndexOf("\n", start - 1) + 1;
         const has = textarea.value.startsWith(before, start);
         end = has ? start + before.length : start;

@@ -170,6 +170,9 @@ if (notice) Astro.cookies.delete("notice", { path: "/" });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") tip.hidden = true;
       });
+      // it's placed in pixels, so scrolling or resizing would leave it in the wrong spot
+      addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+      addEventListener("resize", () => (tip.hidden = true));
 
       // The Back button can bring back a page with its buttons still disabled.
       addEventListener("pageshow", (event) => {
