@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 
+import { callouts } from "@/lib/callout";
 import { isSafeImage, parseInfobox } from "@/lib/infobox";
 import { slugify } from "@/lib/slug";
 
@@ -7,6 +8,8 @@ type Env = { slugs: Set<string> };
 
 // html: false escapes raw HTML, so user text can't inject scripts
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true });
+
+md.use(callouts);
 
 md.inline.ruler.before("link", "wikilink", (state, silent) => {
   // Does the text start with "[["? If not, this rule isn't for it

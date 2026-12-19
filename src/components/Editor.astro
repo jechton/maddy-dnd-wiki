@@ -3,6 +3,7 @@ import { isNull } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { pages } from "@/db/schema";
+import { calloutTypes } from "@/lib/callout";
 import { IMAGE_TYPES } from "@/pages/upload";
 
 interface Props {
@@ -56,6 +57,17 @@ const tools = [
   <button type="button" class="infobox-button">
     Infobox
   </button>
+  <span class="heading-menu">
+    Callout ▾
+    <select class="callout-select" aria-label="Callout">
+      <option value="" selected disabled hidden>
+        Callout
+      </option>
+      {calloutTypes.map((type) => (
+        <option value={type.toUpperCase()}>{type[0].toUpperCase() + type.slice(1)}</option>
+      ))}
+    </select>
+  </span>
 </div>
 
 <label>
@@ -99,6 +111,19 @@ const tools = [
       Infobox (a facts box on the right): click the Infobox button, then fill in the lines. Add one
       <code>Name: value</code> line per fact. A picture line looks like
       <code>image: /img/12</code>. Empty lines are left out.
+    </li>
+    <li>
+      Callout (a colored box): pick a type from the Callout menu, or write a quote whose first line
+      is <code>&gt; [!TYPE]</code>. Text after the type becomes the title. Add <code>-</code>
+      after the type (<code>&gt; [!NOTE]- Title</code>) for a box that starts closed, or
+      <code>+</code> for one that can be closed but starts open. Types:{" "}
+      {calloutTypes.map((type, i) => (
+        <>
+          {i > 0 && ", "}
+          <code>{type.toUpperCase()}</code>
+        </>
+      ))}
+      .
     </li>
     <li>
       Images: <code>![alt text|optional width](/img/id)</code>
@@ -188,6 +213,24 @@ const tools = [
     // put the cursor after "title: ", ready to type
     const cursor = at + lead.length + opening.length;
     textarea.setSelectionRange(cursor, cursor);
+  });
+
+  // A callout of the chosen type, with the cursor on the body line ready to type.
+  const calloutSelect = document.querySelectorAll("select")[1]; // the second menu, after Heading
+
+  calloutSelect.addEventListener("change", () => {
+    const at = textarea.selectionStart;
+    const lead = at === 0 || textarea.value[at - 1] === "\n" ? "" : "\n\n";
+    const opening = `> [!${calloutSelect.value}]\n> `;
+
+    textarea.focus();
+    textarea.setSelectionRange(at, textarea.selectionEnd);
+    insert(`${lead}${opening}\n\n`);
+
+    const cursor = at + lead.length + opening.length;
+    textarea.setSelectionRange(cursor, cursor);
+
+    calloutSelect.selectedIndex = 0; // show "Callout" again
   });
 
   headingSelect.addEventListener("change", () => {

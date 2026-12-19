@@ -612,3 +612,98 @@ mark {
   border: 1px solid var(--field-border);
   background: var(--surface-muted);
 }
+
+/* callout: a blockquote starting with [!NOTE] etc. (see lib/callout.ts) */
+.callout {
+  --tone: light-dark(#0645ad, #8ab4f8);
+  margin: 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-left: 0.3rem solid var(--tone);
+  background: var(--surface-muted);
+
+  /* blue (the default): note, info, todo */
+  &.callout-abstract {
+    --tone: light-dark(#0e7490, #67e8f9);
+  }
+  &.callout-tip,
+  &.callout-success {
+    --tone: light-dark(#1a7f37, #56d364);
+  }
+  &.callout-important,
+  &.callout-example {
+    --tone: light-dark(#8250df, #c297ff);
+  }
+  &.callout-warning {
+    --tone: light-dark(#9a6700, #e3b341);
+  }
+  &.callout-caution,
+  &.callout-failure,
+  &.callout-danger,
+  &.callout-bug {
+    --tone: light-dark(#b32424, #ff8a8a);
+  }
+  &.callout-question {
+    --tone: light-dark(#007a7a, #4fd1d1);
+  }
+  &.callout-quote {
+    --tone: light-dark(#5b6168, #aab0b7);
+  }
+
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+
+  & .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--tone);
+    font-weight: bold;
+  }
+
+  & p.callout-title:not(:last-child) {
+    margin-bottom: 0.5rem;
+  }
+
+  & .callout-icon,
+  & .callout-chevron {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* foldable: the summary is the click target. Our chevron replaces the browser's marker. */
+  & summary.callout-title {
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  & .callout-chevron {
+    margin-left: auto;
+    transition: rotate 0.15s;
+  }
+
+  &:not([open]) .callout-chevron {
+    rotate: -90deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .callout-chevron {
+      transition: none;
+    }
+  }
+
+  &[open] > summary.callout-title {
+    margin-bottom: 0.5rem;
+  }
+}
+
