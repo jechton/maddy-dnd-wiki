@@ -613,6 +613,22 @@ mark {
   background: var(--surface-muted);
 }
 
+/* a plain quote: same shape as a callout, in neutral gray */
+blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 0.75rem;
+  border-left: 0.3rem solid var(--border);
+  background: var(--surface-muted);
+  color: light-dark(#404447, #c8ccd1);
+
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+}
+
 /* callout: a blockquote starting with [!NOTE] etc. (see lib/callout.ts) */
 .callout {
   --tone: light-dark(#0645ad, #8ab4f8);
